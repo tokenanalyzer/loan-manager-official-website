@@ -1,0 +1,30 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+/** Indian numbering format. ₹23,37,850 — never ₹2,337,850. */
+export function inr(value: number, withSymbol = true): string {
+  const n = Math.round(value);
+  const s = String(Math.abs(n));
+  let out: string;
+  if (s.length <= 3) out = s;
+  else {
+    const last3 = s.slice(-3);
+    const rest = s.slice(0, -3);
+    out = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + last3;
+  }
+  const sign = n < 0 ? "-" : "";
+  return `${sign}${withSymbol ? "₹" : ""}${out}`;
+}
+
+/** Level EMI. Client-side only; nothing is transmitted. */
+export function emi(principal: number, annualRate: number, years: number): number {
+  const r = annualRate / 12 / 100;
+  const n = years * 12;
+  if (r === 0) return principal / n;
+  const f = Math.pow(1 + r, n);
+  return (principal * r * f) / (f - 1);
+}

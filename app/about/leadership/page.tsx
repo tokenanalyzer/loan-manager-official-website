@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { LEADERSHIP } from "@/content/company";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Section } from "@/components/ui/Section";
+import { CredentialCard } from "@/components/ui/CredentialCard";
+import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { StatedLimit } from "@/components/ui/StatedLimit";
+import { PageClose, CLOSE } from "@/components/ui/PageClose";
+
+export const metadata: Metadata = {
+  title: "Leadership",
+  description:
+    "The people accountable at Loan Manager, and what each is responsible for.",
+  alternates: { canonical: "/about/leadership" },
+};
+
+export default function LeadershipPage() {
+  return (
+    <>
+      <PageHeader
+        index="01"
+        label="Leadership"
+        meta="Accountability"
+        title="Named people, with defined responsibilities."
+        lede="A facilitation company is only as good as the people answerable for it. These are ours, and what each of them owns."
+        crumbs={[{ label: "About", href: "/about" }, { label: "Leadership" }]}
+      />
+      <Section ground="canvas" className="defer-paint">
+        <RevealGroup className="grid gap-6 sm:grid-cols-2 max-w-[820px]">
+          {LEADERSHIP.map((p) => (
+            <RevealItem key={p.role}><CredentialCard person={p} /></RevealItem>
+          ))}
+        </RevealGroup>
+        <Reveal>
+          <StatedLimit title="On photography" className="mt-12 measure">
+            Where a photograph has not yet been supplied, these cards render a
+            typographic state rather than a stock portrait. We would rather show
+            you nothing than show you someone who does not work here.
+          </StatedLimit>
+        </Reveal>
+      </Section>
+      <PageClose {...CLOSE.company} />
+
+    </>
+  );
+}
