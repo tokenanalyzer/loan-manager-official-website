@@ -1,41 +1,19 @@
 {
-  "name": "loan-manager-website",
-  "version": "1.0.0",
-  "private": true,
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "check:claims": "node scripts/check-claims.mjs",
-    "audit": "node scripts/audit.mjs",
-    "verify": "pnpm run typecheck && pnpm run check:claims && pnpm run audit",
-    "prebuild": "pnpm run verify"
+    "preinstall": "sh -c 'rm -f package-lock.json yarn.lock; case \"$npm_config_user_agent\" in pnpm/*) ;; *) echo \"Use pnpm instead\" >&2; exit 1 ;; esac'",
+    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
+  "private": true,
   "dependencies": {
-    "clsx": "^2.1.1",
-    "firebase-admin": "^13.0.2",
-    "framer-motion": "^11.15.0",
-    "gsap": "^3.12.5",
-    "next": "^16.2.12",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "tailwind-merge": "^2.6.0",
-    "zod": "^3.24.1"
+    "@replit/connectors-sdk": "^0.4.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.2.0",
-    "@tailwindcss/postcss": "^4.0.0",
-    "@types/node": "^22.10.2",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "eslint": "^9.17.0",
-    "eslint-config-next": "^16.2.12",
-    "tailwindcss": "^4.1.14",
-    "typescript": "^5.9.3"
-  },
-  "engines": {
-    "node": ">=20.11.0"
+    "prettier": "^3.9.6",
+    "typescript": "~5.9.3"
   }
 }

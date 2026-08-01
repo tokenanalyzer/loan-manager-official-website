@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next
+.next/
+out/
+build/
+next-env.d.ts
+
+# env — never commit a service account key
+.env
+.env.local
+.env*.local
+*.pem
+*service-account*.json
+
+# vercel
+.vercel
+
+# misc
+.DS_Store
+*.tsbuildinfo
+.lighthouseci/
+coverage/
+*.log
