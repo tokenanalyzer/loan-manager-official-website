@@ -174,7 +174,7 @@ export function SiteHeader() {
           aria-label="Mobile"
           aria-modal="true"
           role="dialog"
-          className="lg:hidden fixed inset-x-0 top-[68px] bottom-0 bg-abyss/97 backdrop-blur-xl px-5 pt-6 pb-10 overflow-y-auto"
+          className="lg:hidden fixed inset-x-0 top-[68px] bottom-0 glass-nav px-5 pt-6 pb-10 overflow-y-auto"
         >
           <ul className="divide-y divide-white/10">
             {NAV.map((item) => (

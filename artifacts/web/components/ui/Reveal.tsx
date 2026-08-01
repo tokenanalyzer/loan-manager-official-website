@@ -40,7 +40,6 @@ const GROUP: Variants = {
 
 const VIEW = { once: true, amount: 0.2, margin: "0px 0px -8% 0px" } as const;
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyMotionComponent = React.ComponentType<any>;
 
 /**

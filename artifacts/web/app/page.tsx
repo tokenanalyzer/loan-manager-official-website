@@ -20,6 +20,7 @@ import { ProcessTrack } from "@/components/ui/ProcessTrack";
 import { EstimatorPanel } from "@/components/ui/EstimatorPanel";
 import { PartnerGrid } from "@/components/ui/PartnerGrid";
 import { CredentialCard } from "@/components/ui/CredentialCard";
+import { ParallaxGlow } from "@/components/ui/ParallaxGlow";
 
 export const metadata: Metadata = {
   description:
@@ -52,12 +53,12 @@ export default function HomePage() {
               "repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 88px)",
           }}
         />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-1/3 left-1/2 h-[70rem] w-[70rem] -translate-x-1/2 rounded-full opacity-25"
+        <ParallaxGlow
+          className="pointer-events-none absolute -top-1/3 left-1/2 h-[70rem] w-[70rem] rounded-full opacity-25"
           style={{
             background:
               "radial-gradient(circle, rgba(29,111,242,0.32) 0%, transparent 62%)",
+            marginLeft: "-35rem",
           }}
         />
 

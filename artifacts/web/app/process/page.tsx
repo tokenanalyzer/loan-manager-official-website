@@ -36,6 +36,7 @@ export default function ProcessPage() {
       />
 
       <Section ground="canvas" className="defer-paint">
+        <h2 className="sr-only">The four stages</h2>
         <ProcessTrack />
         <Reveal>
           <StatedLimit className="mt-16 measure" lead={LIMITS.approvalLead}>{LIMITS.approval}</StatedLimit>

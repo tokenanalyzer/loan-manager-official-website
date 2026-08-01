@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Website"
+version = "1.0.0"
+id = "10aLbPqg63DtLXI4bbFXE"
+
+[[services]]
+localPort = 3000
+name = "Website"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/web run dev"
+
+[services.production]
+
+[services.production.build]
+args = ["pnpm", "--filter", "@workspace/web", "run", "build"]
+
+[services.production.build.env]
+NODE_ENV = "production"
+
+[services.production.run]
+args = ["pnpm", "--filter", "@workspace/web", "run", "start"]
+
+[services.production.run.env]
+PORT = "3000"
+NODE_ENV = "production"
+
+[services.production.health.startup]
+path = "/api/healthz"

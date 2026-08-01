@@ -31,10 +31,10 @@ export function StatedLimit({
   return (
     <aside
       className={cn(
-        "rounded-lg border p-6 sm:p-7",
+        "rounded-lg p-6 sm:p-7",
         dark
-          ? "border-white/16 bg-white/[0.05]"
-          : "border-line bg-linen",
+          ? "glass"
+          : "border border-line bg-linen",
         className
       )}
     >

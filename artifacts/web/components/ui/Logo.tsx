@@ -23,7 +23,6 @@ export function Logo({
     <Link
       href="/"
       className={cn("flex items-center gap-3 group", className)}
-      aria-label={`${COMPANY.brand} — home`}
     >
       <Image
         src="/brand/logo.png"
@@ -56,6 +55,7 @@ export function Logo({
           </span>
         )}
       </span>
+      <span className="sr-only"> — home</span>
     </Link>
   );
 }

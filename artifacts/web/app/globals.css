@@ -228,6 +228,22 @@
     }
   }
 
+  /*
+     Full-bleed navigation glass — same frosted family as .glass, but denser
+     (higher background opacity) so full-screen nav text stays legible over
+     whatever is scrolled behind it.
+  */
+  .glass-nav {
+    background-color: rgba(4, 6, 26, 0.92);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-nav {
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+    }
+  }
+
   /* Hairline rules */
   .rule {
     height: 1px;
@@ -370,6 +386,7 @@
   */
   @media (forced-colors: active) {
     .glass,
+    .glass-nav,
     .grad-depth,
     .grad-signal {
       background: Canvas !important;
