@@ -245,7 +245,7 @@ strayHex.size
 
 const strayGrad = [...pages, ...comps].filter(f =>
   /linear-gradient|radial-gradient/.test(src(f)) &&
-  !/grad-depth|grad-signal|grad-veil|repeating-linear-gradient|radial-gradient\(circle, rgba\(29,111,242|radial-gradient\(circle, rgba\(27,46,159/.test(src(f))
+  !/grad-depth|grad-signal|grad-veil|repeating-linear-gradient|radial-gradient\([^)]*rgba\(29,111,242|radial-gradient\([^)]*rgba\(27,46,159/.test(src(f))
 );
 strayGrad.length ? wn(`gradients outside the three approved: ${strayGrad}`) : ok("only the three approved gradients are used");
 

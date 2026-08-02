@@ -169,6 +169,20 @@
     color: #fff;
   }
 
+  /*
+     Custom cursor: the class is only ever added by CustomCursor.tsx after it
+     has confirmed a fine pointer and no reduced-motion preference, so a
+     script failure or slow hydration never leaves a visitor with no cursor
+     at all. Text fields keep the native caret — a decorative dot is not a
+     substitute for knowing exactly where you're about to type.
+  */
+  html.custom-cursor-active,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active [role="button"] {
+    cursor: none;
+  }
+
   h1,
   h2,
   h3,
@@ -272,6 +286,24 @@
     .glass-nav {
       backdrop-filter: blur(24px) saturate(140%);
       -webkit-backdrop-filter: blur(24px) saturate(140%);
+    }
+  }
+
+  /*
+     Hero glass — an organic hint of a refractive surface behind the mark,
+     deliberately never a circle or panel. The irregular radius plus very
+     low opacity means it reads as "the air here bends light slightly",
+     not as a badge the logo sits inside.
+  */
+  .hero-glass {
+    border-radius: 42% 58% 63% 37% / 46% 41% 59% 54%;
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .hero-glass {
+      backdrop-filter: blur(46px) saturate(160%);
+      -webkit-backdrop-filter: blur(46px) saturate(160%);
     }
   }
 
@@ -425,7 +457,7 @@
       border: 1px solid CanvasText;
       forced-color-adjust: none;
     }
-    .grain { display: none; }
+    .grain, .hero-glass { display: none; }
     :focus-visible { outline: 3px solid Highlight !important; }
     .rule, .rule-dark { background: CanvasText; }
   }
@@ -444,7 +476,7 @@
 
   /* Print: the legal documents must be printable and readable */
   @media print {
-    .glass, .grain, header, footer nav, [data-no-print] { display: none !important; }
+    .glass, .grain, .hero-glass, header, footer nav, [data-no-print] { display: none !important; }
     body { background: #fff !important; color: #000 !important; }
     .grad-depth, .grad-signal { background: #fff !important; color: #000 !important; }
     a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; }

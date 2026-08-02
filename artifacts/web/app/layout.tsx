@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { COMPANY, IDENTITY, ATTRIBUTION } from "@/content/company";
 import { SiteHeader } from "@/components/sections/SiteHeader";
 import { SiteFooter } from "@/components/sections/SiteFooter";
+import { CustomCursor } from "@/components/ui/CustomCursor";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -108,6 +109,7 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <CustomCursor />
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
