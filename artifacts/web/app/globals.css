@@ -451,6 +451,20 @@
 }
 
 @layer utilities {
+  /* Ambient particle drift — CSS-driven so it costs nothing on the JS thread
+     during hydration and is silenced for free by the global reduced-motion
+     override above, the same as .indeterminate below. */
+  @keyframes particle-drift {
+    0%, 100% { transform: translateY(0); opacity: 0.25; }
+    50% { transform: translateY(-14px); opacity: 0.85; }
+  }
+  .particle-drift {
+    animation: particle-drift var(--pd-duration, 7s) ease-in-out infinite;
+    animation-delay: var(--pd-delay, 0s);
+  }
+}
+
+@layer utilities {
   /* Indeterminate progress. Reduced-motion shows a static filled rule. */
   @keyframes lm-slide {
     0%   { transform: translateX(-100%); }
