@@ -258,13 +258,13 @@ export const LEADERSHIP: Leader[] = [
     role: "Founder",
     accountableFor:
       "Lender relationships, facilitation standards and the conduct of the firm.",
-    photo: "/team/founder-farooque-sheikh.jpg",
+    photo: "/team/founder-farooque-sheikh-v2.jpg",
   },
   {
     name: "Adil Husain",
     role: "Developer & Co-Founder",
     accountableFor:
       "The customer app, employee tools, CRM, and the security of customer data.",
-    photo: "/team/developer-adil-husain.jpg",
+    photo: "/team/developer-adil-husain-v2.jpg",
   },
 ];

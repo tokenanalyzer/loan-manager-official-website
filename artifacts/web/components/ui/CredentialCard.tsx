@@ -83,7 +83,7 @@ export function CredentialCard({
             alt={`${person.name}, ${person.role}`}
             fill
             sizes="(max-width: 768px) 100vw, 33vw"
-            className="object-cover transition-[filter] duration-700"
+            className="object-contain transition-[filter] duration-700"
             style={{ filter: energized ? "brightness(1.12) saturate(1.06)" : undefined }}
           />
         ) : (
