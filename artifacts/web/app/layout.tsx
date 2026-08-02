@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     url: SITE,
   },
   robots: { index: true, follow: true },
-  icons: { icon: "/brand/logo.png" },
+  icons: { icon: "/brand/favicon.png" },
 };
 
 /**
