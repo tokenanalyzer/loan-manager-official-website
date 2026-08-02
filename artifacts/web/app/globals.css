@@ -169,6 +169,20 @@
     color: #fff;
   }
 
+  /*
+     Custom cursor: the class is only ever added by CustomCursor.tsx after it
+     has confirmed a fine pointer and no reduced-motion preference, so a
+     script failure or slow hydration never leaves a visitor with no cursor
+     at all. Text fields keep the native caret — a decorative dot is not a
+     substitute for knowing exactly where you're about to type.
+  */
+  html.custom-cursor-active,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active [role="button"] {
+    cursor: none;
+  }
+
   h1,
   h2,
   h3,
@@ -243,10 +257,16 @@
     border-top-color: rgba(255, 255, 255, 0.18);
     box-shadow: var(--shadow-glass);
   }
+  /*
+     Deliberately only the unprefixed declaration: the build's own
+     autoprefixer adds -webkit-backdrop-filter for Safari. Hand-writing both
+     inside this @supports block causes the production CSS minifier to drop
+     the whole declaration — confirmed by testing the shipped bundle, not
+     just the dev server.
+  */
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass {
       backdrop-filter: blur(20px) saturate(140%);
-      -webkit-backdrop-filter: blur(20px) saturate(140%);
     }
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -271,8 +291,65 @@
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass-nav {
       backdrop-filter: blur(24px) saturate(140%);
-      -webkit-backdrop-filter: blur(24px) saturate(140%);
     }
+  }
+
+  /*
+     Brand mark energy — the navbar logo's one-time load-in and hover state.
+     All colour lives here so Logo.tsx only ever drives opacity/transform;
+     the mark's own pixels are never touched.
+  */
+  @keyframes nav-edge-shimmer {
+    0%, 100% { background-position: 0% 0; }
+    50% { background-position: 200% 0; }
+  }
+  .brand-bloom {
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-blue-500) 55%, transparent) 0%,
+      transparent 72%
+    );
+  }
+  .brand-ring {
+    background-image: conic-gradient(
+      from -90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-blue-300) 75%, transparent) 8%,
+      transparent 24%
+    );
+  }
+  .brand-hover-glow {
+    background-image: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-blue-500) 42%, transparent) 0%,
+      transparent 72%
+    );
+  }
+  .brand-sweep {
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, white 55%, transparent) 50%,
+      transparent
+    );
+  }
+
+  /*
+     Navbar glass micro-details — a thin shimmering edge and a soft under-glow
+     that only appear once the header has lifted into its scrolled state.
+  */
+  .nav-edge {
+    background-image: linear-gradient(90deg, transparent, var(--color-blue-300) 50%, transparent);
+    background-size: 200% 100%;
+    animation: nav-edge-shimmer 7s ease-in-out infinite;
+  }
+  .nav-glow {
+    background-image: radial-gradient(
+      ellipse 60% 100% at 50% 100%,
+      color-mix(in srgb, var(--color-blue-500) 20%, transparent) 0%,
+      transparent 75%
+    );
+    mix-blend-mode: screen;
   }
 
   /* Hairline rules */
@@ -425,7 +502,9 @@
       border: 1px solid CanvasText;
       forced-color-adjust: none;
     }
-    .grain { display: none; }
+    .grain,
+    .brand-bloom, .brand-ring, .brand-hover-glow, .brand-sweep,
+    .nav-edge, .nav-glow { display: none; }
     :focus-visible { outline: 3px solid Highlight !important; }
     .rule, .rule-dark { background: CanvasText; }
   }

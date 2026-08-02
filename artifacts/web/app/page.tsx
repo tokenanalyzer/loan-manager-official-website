@@ -344,9 +344,9 @@ export default function HomePage() {
             </h2>
           </Reveal>
           <RevealGroup className="mt-14 grid gap-6 sm:grid-cols-2 lg:max-w-[820px]">
-            {LEADERSHIP.map((p) => (
+            {LEADERSHIP.map((p, i) => (
               <RevealItem key={p.role}>
-                <CredentialCard person={p} />
+                <CredentialCard person={p} energyDelay={i * 0.35} />
               </RevealItem>
             ))}
           </RevealGroup>
