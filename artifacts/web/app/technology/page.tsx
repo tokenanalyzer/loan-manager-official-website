@@ -68,9 +68,9 @@ export default function TechnologyPage() {
         title="What happens to your documents."
         lede="A facilitation company holds identity documents, income proof and property papers. These are the controls that apply to them." className="defer-paint"
       >
-        <RevealGroup className="mt-14 grid gap-px sm:grid-cols-2 bg-white/12">
+        <RevealGroup className="mt-14 grid gap-4 sm:grid-cols-2">
           {SECURITY.map((s) => (
-            <RevealItem key={s.t} className="bg-navy-900 p-8">
+            <RevealItem key={s.t} className="glass rounded-xl p-8">
               <h3 className="text-h3">{s.t}</h3>
               <p className="mt-3 text-body text-white/65">{s.b}</p>
             </RevealItem>

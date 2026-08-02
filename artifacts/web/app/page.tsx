@@ -110,21 +110,21 @@ export default function HomePage() {
       </section>
 
       {/* ══ VALUES ══ */}
-      <section className="defer-paint bg-surface border-b border-line">
+      <section className="defer-paint section-y bg-surface">
         <Shell>
-          <RevealGroup className="grid grid-cols-2 lg:grid-cols-4">
+          <RevealGroup className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
             {VALUES.map((v, i) => (
-              <RevealItem
-                key={v.name}
-                className={`py-9 lg:py-11 ${
-                  i > 0 ? "lg:border-l lg:border-line lg:pl-9" : ""
-                } ${i % 2 === 1 ? "border-l border-line pl-6 lg:pl-9" : "pr-6"}`}
-              >
-                <span className="font-mono text-mono-label uppercase text-blue-600">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h2 className="mt-3 text-h3">{v.name}</h2>
-                <p className="mt-2 text-caption text-slate-600">{v.body}</p>
+              <RevealItem key={v.name}>
+                <Card className="h-full p-7 lg:p-8">
+                  <span
+                    aria-hidden
+                    className="grid size-9 place-items-center rounded-md grad-signal font-mono text-[0.75rem] font-bold text-white"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="mt-6 text-h3">{v.name}</h2>
+                  <p className="mt-2 text-caption text-slate-600">{v.body}</p>
+                </Card>
               </RevealItem>
             ))}
           </RevealGroup>
@@ -244,9 +244,9 @@ export default function HomePage() {
             </p>
           </Reveal>
 
-          <RevealGroup className="mt-16 grid gap-px sm:grid-cols-2 bg-white/12">
+          <RevealGroup className="mt-16 grid gap-4 sm:grid-cols-2">
             {RIGOUR.map((r) => (
-              <RevealItem key={r.label} className="bg-navy-900 p-8 md:p-10">
+              <RevealItem key={r.label} className="glass rounded-xl p-8 md:p-10">
                 <span className="font-mono text-mono-label uppercase text-blue-300">
                   {r.label}
                 </span>

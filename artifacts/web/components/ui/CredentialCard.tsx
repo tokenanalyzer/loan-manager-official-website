@@ -18,9 +18,12 @@ export function CredentialCard({ person }: { person: Leader }) {
     .toUpperCase();
 
   return (
-    <article className="rounded-lg border border-line bg-surface overflow-hidden shadow-md
+    <article className="relative rounded-xl border border-line bg-surface overflow-hidden
+      shadow-[0_1px_2px_rgba(18,23,47,0.04),0_18px_40px_-24px_rgba(18,23,47,0.22)]
+      before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:z-10
+      before:bg-gradient-to-r before:from-transparent before:via-white before:to-transparent before:opacity-70
       transition-[transform,box-shadow] duration-[320ms] ease-[cubic-bezier(0.2,0,0,1)]
-      hover:-translate-y-1.5 hover:shadow-lg">
+      hover:-translate-y-1.5 hover:shadow-[0_1px_2px_rgba(18,23,47,0.04),0_24px_48px_-20px_rgba(29,111,242,0.28)]">
       <div className="relative aspect-[4/5] bg-navy-900">
         {person.photo ? (
           <Image

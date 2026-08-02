@@ -233,7 +233,10 @@
     mix-blend-mode: overlay;
   }
 
-  /* Glass — permitted in 4 places only (see creative direction §6) */
+  /* Glass — deliberately extended (2026 premium pass) to any dark-ground
+     surface that benefits from real depth: nav, hero pedestal, feature
+     grids on navy. Still never on light/canvas grounds — the contrast
+     math it depends on only holds against a dark backdrop. */
   .glass {
     background-color: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
