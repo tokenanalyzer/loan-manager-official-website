@@ -1,0 +1,450 @@
+@import "tailwindcss";
+
+/* ============================================================
+   LOAN MANAGER — DESIGN TOKENS
+   Creative Direction v1.0 · "Precision you can see."
+   Tailwind v4 · tokens declared as CSS variables in @theme
+   ============================================================ */
+
+@theme {
+  /* ---- Foundation: sampled from the official logo ---- */
+  --color-abyss: #04061a;
+  --color-navy-900: #070c2b;
+  --color-navy-800: #0b1240;
+  --color-navy-700: #152470; /* logo tile */
+  --color-indigo-600: #1b2e9f; /* logo rim */
+  --color-blue-500: #1d6ff2; /* the action colour */
+  --color-blue-300: #7fb2ff;
+  /* Link text on light grounds. blue-500 measures 4.29 on canvas and fails AA
+     for normal text; this passes at 5.17 while reading as the same blue. */
+  --color-blue-600: #1a63d9;
+
+  /* ---- Light surfaces ---- */
+  --color-canvas: #f7f8fc;
+  --color-surface: #ffffff;
+  --color-linen: #f9f7f2;
+  --color-line: #e4e7f0;
+  --color-ink: #12172f;
+  --color-slate-600: #555c75;
+  --color-slate-400: #6b7184;
+
+  /* ---- Signal ---- */
+  --color-verified: #0e7c46;
+  --color-attention: #b45309;
+  --color-error: #c0392b;
+
+  /* On-dark variants: the light-mode signal colours fail contrast on navy,
+     so each has one declared counterpart. No third value is permitted. */
+  --color-verified-on-dark: #8fe3ae;
+  --color-attention-on-dark: #f0b45e;
+
+  /* ---- Product spectrum (indicator bar + 12% tint ONLY) ---- */
+  --color-p-home: #1d6ff2;
+  --color-p-lap: #157a3c;
+  --color-p-business: #7c3aed;
+  --color-p-personal: #6366f1;
+  --color-p-education: #0d9ba8;
+  --color-p-vehicle: #f97316;
+
+  /* ---- Type ---- */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, "SF Mono", monospace;
+
+  --text-display-xl: 2.75rem;
+  --text-display-xl--line-height: 1.02;
+  --text-display-xl--letter-spacing: -0.04em;
+  --text-display-xl--font-weight: 800;
+
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.035em;
+  --text-display--font-weight: 800;
+
+  --text-h1: 1.875rem;
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h1--font-weight: 700;
+
+  --text-h2: 1.5625rem;
+  --text-h2--line-height: 1.12;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h2--font-weight: 700;
+
+  --text-h3: 1.3125rem;
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.015em;
+  --text-h3--font-weight: 600;
+
+  --text-body-lg: 1.0625rem;
+  --text-body-lg--line-height: 1.62;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.55;
+
+  --text-mono-label: 0.6875rem;
+  --text-mono-label--line-height: 1.3;
+  --text-mono-label--letter-spacing: 0.14em;
+  --text-mono-label--font-weight: 500;
+
+  /* ---- Radii ---- */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* ---- Elevation: ink-tinted, never grey ---- */
+  --shadow-sm: 0 1px 2px rgba(18, 23, 47, 0.05);
+  --shadow-md: 0 6px 20px rgba(18, 23, 47, 0.07);
+  --shadow-lg: 0 20px 44px -16px rgba(18, 23, 47, 0.2);
+  --shadow-glass: 0 8px 32px rgba(4, 6, 26, 0.36);
+
+  /* ---- Motion ---- */
+  --ease-out-quick: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-deliberate: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Desktop type scale — 1.28 ratio */
+@media (width >= 768px) {
+  @theme {
+    --text-display-xl: 5.75rem;
+    --text-display: 4.25rem;
+    --text-h1: 3.125rem;
+    --text-h2: 2.375rem;
+    --text-h3: 1.6875rem;
+    --text-body-lg: 1.25rem;
+    --text-body: 1.0625rem;
+  }
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Financial numerals: tabular, always */
+  .tnum,
+  [data-numeric] {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+
+  /* Focus: visible, 2px, brand blue. Never removed. */
+  :focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-blue-500);
+    color: #fff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+@layer utilities {
+  /* Measure cap — 62–72ch, hard limit 720px */
+  .measure {
+    max-width: min(68ch, 720px);
+  }
+
+  /* The three permitted gradients. No others. */
+  .grad-depth {
+    background-image: linear-gradient(
+      160deg,
+      var(--color-abyss) 0%,
+      var(--color-navy-800) 100%
+    );
+  }
+  .grad-signal {
+    background-image: linear-gradient(
+      135deg,
+      var(--color-blue-500) 0%,
+      var(--color-indigo-600) 100%
+    );
+  }
+  .grad-veil {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.02) 100%
+    );
+  }
+
+  /* Glass — permitted in 4 places only (see creative direction §6) */
+  .glass {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top-color: rgba(255, 255, 255, 0.18);
+    box-shadow: var(--shadow-glass);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+    }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background-color: color-mix(
+        in srgb,
+        var(--color-navy-800) 96%,
+        transparent
+      );
+    }
+  }
+
+  /*
+     Full-bleed navigation glass — same frosted family as .glass, but denser
+     (higher background opacity) so full-screen nav text stays legible over
+     whatever is scrolled behind it.
+  */
+  .glass-nav {
+    background-color: rgba(4, 6, 26, 0.92);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-nav {
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+    }
+  }
+
+  /* Hairline rules */
+  .rule {
+    height: 1px;
+    background: var(--color-line);
+  }
+  .rule-dark {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .section-y {
+    padding-block: 5rem;
+  }
+  @media (width >= 768px) {
+    .section-y {
+      padding-block: 8rem;
+    }
+  }
+  @media (width >= 1024px) {
+    .section-y {
+      padding-block: 10rem;
+    }
+  }
+}
+
+/* ============================================================
+   MOTION — every animation must explain something
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   TYPOGRAPHIC CRAFT
+   Optical corrections. None of this is visible individually;
+   together it is the difference between set and typeset.
+   ============================================================ */
+@layer base {
+  /* Display sizes need tighter tracking than the scale alone gives */
+  h1, h2 {
+    font-optical-sizing: auto;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  }
+
+  /* Quotes and dashes hang into the margin rather than ragging the edge */
+  p, li, blockquote {
+    hanging-punctuation: first last;
+  }
+
+  /* Never orphan the last word of a heading */
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  /* Monospace label: true small-caps rhythm, not just uppercase */
+  .font-mono {
+    font-feature-settings: "kern" 1, "tnum" 1, "zero" 1;
+  }
+
+  /* Lists never inherit browser markers — every list here is designed */
+  ul, ol { list-style: none; }
+
+  /* Prevent iOS from inflating text in landscape */
+  @media (orientation: landscape) {
+    html { -webkit-text-size-adjust: 100%; }
+  }
+}
+
+@layer utilities {
+  /*
+     Underline that draws in from the left rather than appearing.
+     Explains: this is a destination, and you are now pointed at it.
+  */
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 240ms cubic-bezier(0.2, 0, 0, 1);
+    text-decoration: none;
+  }
+  .link-draw:hover,
+  .link-draw:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* Optical alignment: pull a leading quote or bracket back into the grid */
+  .optical-l { margin-left: -0.06em; }
+
+  /*
+     Surfaces lift on a curve that decelerates, so the movement reads as
+     weight settling rather than a card popping.
+  */
+  .lift {
+    transition:
+      transform 320ms cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 320ms cubic-bezier(0.2, 0, 0, 1),
+      border-color 320ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  /* Promote only while the pointer is on it — a permanent will-change holds a
+     compositor layer for every card on the page. */
+  .lift:hover,
+  .lift:focus-within {
+    will-change: transform;
+  }
+  .lift:hover { transform: translateY(-6px); }
+
+  /* Content-visibility: below-fold sections skip layout until near viewport */
+  .defer-paint {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+  }
+}
+
+/* ============================================================
+   CROSS-BROWSER HARDENING
+   ============================================================ */
+@layer utilities {
+  /*
+     Viewport units: svh is unsupported before iOS 15.4 and Firefox 101.
+     vh is declared first as the fallback; svh overrides where supported.
+  */
+  .min-h-screen-safe { min-height: 70vh; min-height: 70svh; }
+  .min-h-panel      { min-height: 78vh; min-height: 78svh; }
+}
+
+@layer base {
+  /*
+     Windows High Contrast / forced-colors. Decorative gradients and glass
+     are stripped by the OS; these keep structure legible rather than blank.
+  */
+  @media (forced-colors: active) {
+    .glass,
+    .glass-nav,
+    .grad-depth,
+    .grad-signal {
+      background: Canvas !important;
+      color: CanvasText !important;
+      border: 1px solid CanvasText;
+      forced-color-adjust: none;
+    }
+    :focus-visible { outline: 3px solid Highlight !important; }
+    .rule, .rule-dark { background: CanvasText; }
+  }
+
+  /* Firefox renders thin scrollbars differently; keep the dark shell coherent */
+  html { scrollbar-color: rgba(255,255,255,0.22) transparent; }
+
+  /*
+     Safari on iOS zooms the page when a font-size under 16px is focused.
+     All inputs are held at 16px minimum.
+  */
+  input, select, textarea { font-size: max(1rem, 16px); }
+
+  /* Prevent long unbroken strings (emails, URLs) overflowing narrow screens */
+  a, p, li, dd, address { overflow-wrap: anywhere; }
+
+  /* Print: the legal documents must be printable and readable */
+  @media print {
+    .glass, header, footer nav, [data-no-print] { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    .grad-depth, .grad-signal { background: #fff !important; color: #000 !important; }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; }
+    h1, h2, h3 { break-after: avoid; }
+    p, li { orphans: 3; widows: 3; }
+  }
+}
+
+@layer utilities {
+  /* Indeterminate progress. Reduced-motion shows a static filled rule. */
+  @keyframes lm-slide {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(300%); }
+  }
+  .indeterminate {
+    animation: lm-slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .indeterminate { animation: none; transform: none; width: 100%; }
+  }
+}
+
+@layer components {
+  /*
+     Range track fill. The component sets --pct only; the gradient itself is
+     declared here so no colour or gradient is ever authored in a component.
+  */
+  .range-track {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-blue-500) var(--pct, 0%),
+      var(--color-line) var(--pct, 0%)
+    );
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@workspace/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "pnpm run verify && next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "check:claims": "node scripts/check-claims.mjs",
+    "audit": "node scripts/audit.mjs",
+    "verify": "pnpm run typecheck && pnpm run check:claims && pnpm run audit"
+  },
+  "dependencies": {
+    "clsx": "catalog:",
+    "firebase-admin": "^13.0.2",
+    "framer-motion": "^11.15.0",
+    "gsap": "^3.12.5",
+    "next": "^16.2.12",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwind-merge": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.14",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "^9.17.0",
+    "eslint-config-next": "^16.2.12",
+    "tailwindcss": "catalog:"
+  }
+}
