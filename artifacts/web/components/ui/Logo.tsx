@@ -24,11 +24,11 @@ const HOVER_PARTICLES = [
 
 const wordContainer: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.026, delayChildren: 0.55 } },
+  visible: { transition: { staggerChildren: 0.022, delayChildren: 0.15 } },
 };
 const letterVariant: Variants = {
-  hidden: { opacity: 0, y: 5 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.36, ease: [0.2, 0, 0, 1] } },
+  hidden: { opacity: 0, y: 4 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.2, 0, 0, 1] } },
 };
 
 function AnimatedLetters({ text, variants }: { text: string; variants: Variants }) {
@@ -69,17 +69,22 @@ export function Logo({
           <motion.span
             aria-hidden
             className="brand-bloom pointer-events-none absolute -inset-3 rounded-2xl blur-md"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
-            animate={reduce ? { opacity: 0 } : { opacity: [0, 0.65, 0], scale: [0.75, 1.2, 1] }}
-            transition={reduce ? { duration: 0 } : { duration: 1.3, ease: "easeOut" }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+            animate={reduce ? { opacity: 0 } : { opacity: [0, 0.42, 0], scale: [0.8, 1.12, 1] }}
+            transition={reduce ? { duration: 0 } : { duration: 1.05, ease: "easeOut", times: [0, 0.4, 1] }}
           />
-          {/* one-time entrance: blue energy travelling once around the mark */}
+          {/* one-time entrance: blue energy travelling once around the mark —
+              a soft rise and fall, never a hard-edged flash of full brightness */}
           <motion.span
             aria-hidden
             className="brand-ring pointer-events-none absolute -inset-2 rounded-2xl blur-[2.5px]"
             initial={reduce ? { opacity: 0 } : { opacity: 0, rotate: -90 }}
-            animate={reduce ? { opacity: 0 } : { opacity: [0, 1, 1, 0], rotate: 250 }}
-            transition={reduce ? { duration: 0 } : { duration: 1.5, ease: "easeInOut", delay: 0.1 }}
+            animate={reduce ? { opacity: 0 } : { opacity: [0, 0.7, 0.5, 0], rotate: 230 }}
+            transition={
+              reduce
+                ? { duration: 0 }
+                : { duration: 1.05, ease: "easeInOut", times: [0, 0.3, 0.55, 1] }
+            }
           />
           {/* hover: ambient energy glow */}
           <span
@@ -165,15 +170,29 @@ export function Logo({
             </span>
           </span>
         )}
-        {showTagline && (
-          <span
+        {showTagline && animated ? (
+          <motion.span
             className={cn(
               "mt-1 hidden sm:block font-mono text-[0.5rem] tracking-[0.19em] uppercase",
               tone === "dark" ? "text-white/50" : "text-slate-400"
             )}
+            initial={reduce ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={reduce ? { duration: 0 } : { duration: 0.45, delay: 0.3, ease: "easeOut" }}
           >
             {COMPANY.tagline}
-          </span>
+          </motion.span>
+        ) : (
+          showTagline && (
+            <span
+              className={cn(
+                "mt-1 hidden sm:block font-mono text-[0.5rem] tracking-[0.19em] uppercase",
+                tone === "dark" ? "text-white/50" : "text-slate-400"
+              )}
+            >
+              {COMPANY.tagline}
+            </span>
+          )
         )}
       </span>
       <span className="sr-only"> — home</span>
