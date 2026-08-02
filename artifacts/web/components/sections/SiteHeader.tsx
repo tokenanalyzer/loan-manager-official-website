@@ -122,8 +122,24 @@ export function SiteHeader() {
         lifted ? "glass py-3" : "py-5"
       )}
     >
+      {/* premium glass micro-details — thin shimmering edge + soft under-glow, only once lifted */}
+      <span
+        aria-hidden
+        className={cn(
+          "nav-edge pointer-events-none absolute inset-x-0 bottom-0 h-px transition-opacity duration-500",
+          lifted ? "opacity-70" : "opacity-0"
+        )}
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "nav-glow pointer-events-none absolute inset-x-0 bottom-0 h-10 transition-opacity duration-500",
+          lifted ? "opacity-100" : "opacity-0"
+        )}
+      />
+
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 flex items-center justify-between gap-6">
-        <Logo size={50} className="gap-3.5" />
+        <Logo size={50} className="gap-3.5" animated />
 
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-9">
           {NAV.map((item) => (

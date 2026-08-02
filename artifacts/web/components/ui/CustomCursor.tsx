@@ -38,8 +38,10 @@ export function CustomCursor() {
 
   const dotX = useSpring(x, { stiffness: 900, damping: 50, mass: 0.2 });
   const dotY = useSpring(y, { stiffness: 900, damping: 50, mass: 0.2 });
-  const orbX = useSpring(x, { stiffness: 200, damping: 26, mass: 0.6 });
-  const orbY = useSpring(y, { stiffness: 200, damping: 26, mass: 0.6 });
+  // Tightened from the first pass (200/26/0.6) — still trails behind the dot
+  // enough to read as depth, but settles fast enough to never feel laggy.
+  const orbX = useSpring(x, { stiffness: 280, damping: 28, mass: 0.45 });
+  const orbY = useSpring(y, { stiffness: 280, damping: 28, mass: 0.45 });
 
   const velocityX = useVelocity(orbX);
   const velocityY = useVelocity(orbY);
@@ -126,7 +128,7 @@ export function CustomCursor() {
       />
       <motion.div
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[9998] rounded-full border border-white/70"
+        className="pointer-events-none fixed left-0 top-0 z-[9998] border border-white/70"
         style={{
           x: orbX,
           y: orbY,
@@ -138,11 +140,25 @@ export function CustomCursor() {
           rotate: angle,
           scaleX: stretch,
           scaleY: squeeze,
-          opacity: textMode ? 0 : hovering ? 0.9 : 0.55,
-          backgroundColor: hovering ? "rgba(29,111,242,0.16)" : "transparent",
-          boxShadow: hovering ? "0 0 24px rgba(29,111,242,0.45)" : "none",
-          transition: "background-color 200ms, box-shadow 200ms",
+          opacity: textMode ? 0 : hovering ? 0.95 : 0.7,
+          backgroundColor: hovering ? "rgba(29,111,242,0.18)" : "rgba(29,111,242,0.06)",
+          borderColor: hovering ? "rgba(127,178,255,0.9)" : "rgba(255,255,255,0.6)",
+          boxShadow: hovering
+            ? "0 0 30px rgba(29,111,242,0.55), 0 0 10px rgba(127,178,255,0.45)"
+            : "0 0 14px rgba(29,111,242,0.3)",
+          transition: "background-color 220ms, box-shadow 220ms, border-color 220ms",
         }}
+        // A faint, continuous liquid wobble — the orb is never a perfectly
+        // static circle, the way a droplet of light never quite sits still.
+        animate={{
+          borderRadius: [
+            "50%",
+            "46% 54% 52% 48% / 54% 48% 50% 50%",
+            "52% 48% 46% 54% / 48% 54% 52% 46%",
+            "50%",
+          ],
+        }}
+        transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
       />
     </>
   );

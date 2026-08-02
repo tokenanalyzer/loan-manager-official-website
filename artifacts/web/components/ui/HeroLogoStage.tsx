@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import {
   motion,
   useMotionValue,
@@ -13,55 +13,51 @@ import { gsap } from "gsap";
 import { Reveal } from "@/components/ui/Reveal";
 
 /**
- * The hero's centerpiece. The mark itself is placed via `fill` + object-contain
- * so no width/height pair ever has to approximate its intrinsic ratio — the
- * PNG is untouched, only its presentation is staged.
+ * The hero's centerpiece — a scene, not a badge. No shape ever fully
+ * encloses the mark. Depth comes from four tiers moving at different rates
+ * on pointer tilt (roughly 2/4/6/8% of the stage), the way a real suspended
+ * object separates from its background — nearest moves most, furthest
+ * barely at all. The reflection is its own read: dampened and offset, the
+ * way a mirror image lags a fraction behind the object making it.
  *
- * This is an environment, not a badge: no shape ever fully encloses the mark.
- * Depth comes from several loosely-coupled layers moving at different rates —
- * aurora furthest back, particles mid-air, the mark itself nearest — the way
- * a real suspended object would part company with its background on tilt.
- *
- * Every motion explains one thing:
- *  - entrance:      the mark is arriving, not already there (site's Reveal)
- *  - breathing:     a very slow scale/lift — it has volume, not just an outline
- *  - drift:         a barely-there rotation — alive, never spinning
- *  - pointer depth: layers separate at different rates on tilt — a stack of
- *                    planes, not a sticker (desktop, fine pointer only)
- *  - light sweep:   an unconfined diagonal wash — the whole scene is glass,
- *                    not just a panel behind the mark
- *  - reflection:     a faded mirror directly beneath — it is resting on
- *                    something reflective, not floating in a void
+ * Every motion explains one thing. None of it spins — floating, breathing
+ * and tilting read as alive; rotation reads as decoration.
  */
 const PARTICLES = [
-  { top: "8%", left: "14%", size: 5, blur: 0, dur: 8, delay: 0, depth: 22 },
-  { top: "18%", left: "86%", size: 3, blur: 1, dur: 10, delay: 0.8, depth: 14 },
-  { top: "70%", left: "8%", size: 3, blur: 1, dur: 9, delay: 1.6, depth: 14 },
-  { top: "82%", left: "80%", size: 6, blur: 0, dur: 7.5, delay: 0.3, depth: 24 },
-  { top: "46%", left: "96%", size: 2, blur: 1.5, dur: 6.5, delay: 1.1, depth: 8 },
-  { top: "4%", left: "52%", size: 2, blur: 1.5, dur: 11, delay: 2, depth: 8 },
-  { top: "94%", left: "48%", size: 3, blur: 0.5, dur: 8.5, delay: 0.5, depth: 16 },
+  { top: "8%", left: "14%", size: 5, blur: 0, dur: 8, delay: 0 },
+  { top: "18%", left: "86%", size: 3, blur: 1, dur: 10, delay: 0.8 },
+  { top: "70%", left: "8%", size: 3, blur: 1, dur: 9, delay: 1.6 },
+  { top: "82%", left: "80%", size: 6, blur: 0, dur: 7.5, delay: 0.3 },
+  { top: "46%", left: "96%", size: 2, blur: 1.5, dur: 6.5, delay: 1.1 },
+  { top: "4%", left: "52%", size: 2, blur: 1.5, dur: 11, delay: 2 },
+  { top: "94%", left: "48%", size: 3, blur: 0.5, dur: 8.5, delay: 0.5 },
 ] as const;
 
 export function HeroLogoStage() {
   const reduce = useReducedMotion();
   const sweepRef = useRef<HTMLSpanElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const filterId = useId();
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const springX = useSpring(rawX, { stiffness: 90, damping: 20 });
-  const springY = useSpring(rawY, { stiffness: 90, damping: 20 });
+  const springX = useSpring(rawX, { stiffness: 70, damping: 20 });
+  const springY = useSpring(rawY, { stiffness: 70, damping: 20 });
 
-  // Layers separate at different rates — the depth cue itself.
-  const auroraX = useTransform(springX, [-0.5, 0.5], [10, -10]);
-  const auroraY = useTransform(springY, [-0.5, 0.5], [8, -8]);
-  const particlesX = useTransform(springX, [-0.5, 0.5], [20, -20]);
-  const particlesY = useTransform(springY, [-0.5, 0.5], [16, -16]);
+  // Four depth tiers — roughly 2 / 4 / 6 / 8% of the stage per edge-to-edge sweep.
+  const fogX = useTransform(springX, [-0.5, 0.5], [8, -8]);
+  const fogY = useTransform(springY, [-0.5, 0.5], [6, -6]);
+  const glowX = useTransform(springX, [-0.5, 0.5], [16, -16]);
+  const glowY = useTransform(springY, [-0.5, 0.5], [12, -12]);
+  const particlesX = useTransform(springX, [-0.5, 0.5], [24, -24]);
+  const particlesY = useTransform(springY, [-0.5, 0.5], [18, -18]);
   const markRotateX = useTransform(springY, [-0.5, 0.5], [4, -4]);
   const markRotateY = useTransform(springX, [-0.5, 0.5], [-4, 4]);
-  const markX = useTransform(springX, [-0.5, 0.5], [-6, 6]);
-  const markY = useTransform(springY, [-0.5, 0.5], [-5, 5]);
+  const markX = useTransform(springX, [-0.5, 0.5], [-16, 16]);
+  const markY = useTransform(springY, [-0.5, 0.5], [-12, 12]);
+  // The reflection lags: same direction, damped amplitude — it is following, not leading.
+  const reflectionX = useTransform(springX, [-0.5, 0.5], [-9, 9]);
+  const reflectionY = useTransform(springY, [-0.5, 0.5], [4, -4]);
 
   useEffect(() => {
     const el = sweepRef.current;
@@ -70,11 +66,11 @@ export function HeroLogoStage() {
       gsap.set(el, { xPercent: -140, rotate: 24 });
       gsap.to(el, {
         xPercent: 140,
-        duration: 3.2,
+        duration: 3.6,
         ease: "power2.inOut",
-        delay: 1.6,
+        delay: 1.8,
         repeat: -1,
-        repeatDelay: 5.2,
+        repeatDelay: 6,
       });
     });
     return () => ctx.revert();
@@ -93,7 +89,15 @@ export function HeroLogoStage() {
   };
 
   return (
-    <Reveal className="relative mx-auto aspect-square w-full max-w-[32rem]">
+    <Reveal className="relative mx-auto aspect-square w-full max-w-[34rem]">
+      {/* Static, cheap lens-distortion for the glass tier only — never touches the mark itself. */}
+      <svg aria-hidden className="absolute size-0" focusable="false">
+        <filter id={filterId} x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves={2} seed={7} result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale={5} />
+        </filter>
+      </svg>
+
       <div
         ref={stageRef}
         onPointerMove={onPointerMove}
@@ -101,46 +105,87 @@ export function HeroLogoStage() {
         className="absolute inset-0"
         style={{ perspective: 1400 }}
       >
-        {/* aurora — furthest layer, no hard edge, breathes slowly */}
+        {/* tier 1 · depth fog — furthest, barely-there, drifts slowest */}
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute -inset-x-[14%] -inset-y-[10%] rounded-[46%] blur-3xl"
+          className="pointer-events-none absolute -inset-[20%] rounded-[50%] blur-3xl"
           style={{
-            x: auroraX,
-            y: auroraY,
+            x: fogX,
+            y: fogY,
             background:
-              "radial-gradient(ellipse 60% 55% at 32% 28%, rgba(29,111,242,0.4) 0%, transparent 68%)",
+              "radial-gradient(ellipse 50% 45% at 50% 50%, rgba(122,158,255,0.14) 0%, transparent 70%)",
           }}
-          animate={reduce ? undefined : { opacity: [0.55, 0.9, 0.55], scale: [1, 1.06, 1] }}
-          transition={reduce ? undefined : { duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.span
-          aria-hidden
-          className="pointer-events-none absolute -inset-x-[10%] -inset-y-[14%] rounded-[46%] blur-3xl"
-          style={{
-            x: auroraX,
-            y: auroraY,
-            background:
-              "radial-gradient(ellipse 58% 52% at 70% 74%, rgba(27,46,159,0.46) 0%, transparent 66%)",
-          }}
-          animate={reduce ? undefined : { opacity: [0.7, 1, 0.7], scale: [1, 1.045, 1] }}
-          transition={
-            reduce ? undefined : { duration: 11, repeat: Infinity, ease: "easeInOut", delay: 1.2 }
-          }
+          animate={reduce ? undefined : { opacity: [0.5, 0.85, 0.5] }}
+          transition={reduce ? undefined : { duration: 16, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* glass — an unshaped hint of a refractive surface, never a panel */}
-        <span aria-hidden className="hero-glass pointer-events-none absolute inset-[8%]" />
+        {/* tier 2 · aurora + light rays + glass — the volumetric core */}
+        <motion.div className="pointer-events-none absolute inset-0" style={{ x: glowX, y: glowY }}>
+          <motion.span
+            aria-hidden
+            className="absolute -inset-x-[14%] -inset-y-[10%] rounded-[46%] blur-3xl"
+            style={{
+              background:
+                "radial-gradient(ellipse 60% 55% at 30% 26%, rgba(29,111,242,0.4) 0%, transparent 68%)",
+            }}
+            animate={
+              reduce
+                ? undefined
+                : { opacity: [0.55, 0.9, 0.55], scale: [1, 1.06, 1], x: [0, 10, 0], y: [0, -8, 0] }
+            }
+            transition={reduce ? undefined : { duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.span
+            aria-hidden
+            className="absolute -inset-x-[10%] -inset-y-[14%] rounded-[46%] blur-3xl"
+            style={{
+              background:
+                "radial-gradient(ellipse 58% 52% at 72% 76%, rgba(27,46,159,0.46) 0%, transparent 66%)",
+            }}
+            animate={
+              reduce
+                ? undefined
+                : { opacity: [0.7, 1, 0.7], scale: [1, 1.045, 1], x: [0, -8, 0], y: [0, 9, 0] }
+            }
+            transition={
+              reduce ? undefined : { duration: 14, repeat: Infinity, ease: "easeInOut", delay: 1.5 }
+            }
+          />
 
-        {/* light sweep — unconfined, crosses the whole scene */}
-        <span
-          ref={sweepRef}
-          aria-hidden
-          className="pointer-events-none absolute inset-y-[-10%] left-1/2 w-1/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent mix-blend-overlay"
-          style={{ filter: "blur(18px)" }}
-        />
+          {/* light rays — two soft diagonal shafts, near-static */}
+          <motion.span
+            aria-hidden
+            className="absolute left-1/2 top-1/2 h-[140%] w-[10%] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-b from-transparent via-white/[0.05] to-transparent blur-2xl"
+            style={{ rotate: -22 }}
+            animate={reduce ? undefined : { opacity: [0.4, 0.8, 0.4] }}
+            transition={reduce ? undefined : { duration: 13, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.span
+            aria-hidden
+            className="absolute left-1/2 top-1/2 h-[140%] w-[7%] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-b from-transparent via-blue-300/[0.06] to-transparent blur-2xl"
+            style={{ rotate: 18 }}
+            animate={reduce ? undefined : { opacity: [0.7, 0.35, 0.7] }}
+            transition={
+              reduce ? undefined : { duration: 15, repeat: Infinity, ease: "easeInOut", delay: 2 }
+            }
+          />
 
-        {/* particles — mid-air, varying depth via size/blur */}
+          {/* glass — organic, near-invisible refractive hint, never a panel */}
+          <span
+            aria-hidden
+            className="hero-glass absolute inset-[10%] overflow-hidden"
+            style={{ filter: reduce ? undefined : `url(#${filterId})` }}
+          >
+            <span className="grain absolute inset-0" />
+            <span
+              ref={sweepRef}
+              className="absolute inset-y-[-30%] left-1/2 w-1/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent mix-blend-overlay"
+              style={{ filter: "blur(16px)" }}
+            />
+          </span>
+        </motion.div>
+
+        {/* tier 3 · particles — mid-air */}
         <motion.div
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -156,7 +201,7 @@ export function HeroLogoStage() {
                   left: p.left,
                   width: p.size,
                   height: p.size,
-                  opacity: 0.25 + p.depth / 40,
+                  opacity: 0.35 + i * 0.05,
                   filter: p.blur ? `blur(${p.blur}px)` : undefined,
                   "--pd-duration": `${p.dur}s`,
                   "--pd-delay": `${p.delay}s`,
@@ -166,7 +211,7 @@ export function HeroLogoStage() {
           ))}
         </motion.div>
 
-        {/* the mark and its reflection — one rigid unit, nearest layer */}
+        {/* tier 4 · the mark and its reflection — nearest, moves most */}
         <motion.div
           className="absolute inset-0 flex flex-col items-center justify-center"
           style={
@@ -180,12 +225,8 @@ export function HeroLogoStage() {
                   transformStyle: "preserve-3d",
                 }
           }
-          animate={
-            reduce
-              ? undefined
-              : { y: [0, -10, 0], scale: [1, 1.016, 1], rotateZ: [-1.1, 1.1, -1.1] }
-          }
-          transition={reduce ? undefined : { duration: 9, repeat: Infinity, ease: "easeInOut" }}
+          animate={reduce ? undefined : { y: [0, -11, 0], scale: [1, 1.017, 1] }}
+          transition={reduce ? undefined : { duration: 10, repeat: Infinity, ease: "easeInOut" }}
         >
           <div className="relative w-[52%] aspect-[1076/1200] drop-shadow-[0_36px_80px_rgba(4,6,26,0.6)]">
             <Image
@@ -197,13 +238,21 @@ export function HeroLogoStage() {
               className="object-contain"
             />
           </div>
+        </motion.div>
+
+        {/* reflection — its own layer, dampened and offset from the mark above it */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+          style={reduce ? undefined : { x: reflectionX, y: reflectionY }}
+        >
+          <div className="w-[52%] aspect-[1076/1200]" />
           <div
-            aria-hidden
-            className="relative w-[52%] aspect-[1076/1200] opacity-[0.16]"
+            className="relative w-[52%] aspect-[1076/1200] opacity-[0.14]"
             style={{
               transform: "scaleY(-1)",
-              maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 62%)",
-              WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 62%)",
+              maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 60%)",
+              WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 60%)",
             }}
           >
             <Image src="/brand/logo.png" alt="" fill className="object-contain" />
