@@ -21,6 +21,7 @@ import { EstimatorPanel } from "@/components/ui/EstimatorPanel";
 import { PartnerGrid } from "@/components/ui/PartnerGrid";
 import { CredentialCard } from "@/components/ui/CredentialCard";
 import { ParallaxGlow } from "@/components/ui/ParallaxGlow";
+import { HeroLogoStage } from "@/components/ui/HeroLogoStage";
 
 export const metadata: Metadata = {
   description:
@@ -61,54 +62,69 @@ export default function HomePage() {
             marginLeft: "-35rem",
           }}
         />
+        <ParallaxGlow
+          className="pointer-events-none absolute top-1/4 right-0 h-[46rem] w-[46rem] rounded-full opacity-20"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(27,46,159,0.4) 0%, transparent 64%)",
+            marginRight: "-18rem",
+          }}
+        />
 
-        <Shell className="relative pt-40 pb-24 md:pt-56 md:pb-36">
-          <Reveal>
-            <p className="font-mono text-mono-label uppercase text-blue-300">
-              Loan facilitation · DSA · India
-            </p>
-            <h1 className="mt-7 text-display-xl max-w-[17ch]">
-              One application,
-              <br />
-              <span className="text-blue-300">prepared properly.</span>
-            </h1>
-            <p className="mt-8 text-body-lg text-white/72 measure">
-              Most loan rejections are preparation failures, not eligibility
-              failures. We verify and organise your documents, then submit one
-              application to the partner Bank or NBFC suited to your profile.
-            </p>
-            <div className="mt-11 flex flex-wrap gap-3">
-              <Button href="/contact" size="lg" arrow>
-                Talk to an advisor
-              </Button>
-              <Button href="/process" size="lg" variant="onDark">
-                See how it works
-              </Button>
+        <Shell className="relative pt-32 pb-20 md:pt-44 md:pb-28">
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
+            <div className="order-2 lg:order-1">
+              <Reveal>
+                <p className="font-mono text-mono-label uppercase text-blue-300">
+                  Loan facilitation · DSA · India
+                </p>
+                <h1 className="mt-7 text-display-xl max-w-[17ch]">
+                  One application,
+                  <br />
+                  <span className="text-blue-300">prepared properly.</span>
+                </h1>
+                <p className="mt-8 text-body-lg text-white/72 measure">
+                  Most loan rejections are preparation failures, not eligibility
+                  failures. We verify and organise your documents, then submit one
+                  application to the partner Bank or NBFC suited to your profile.
+                </p>
+                <div className="mt-11 flex flex-wrap gap-3">
+                  <Button href="/contact" size="lg" arrow>
+                    Talk to an advisor
+                  </Button>
+                  <Button href="/process" size="lg" variant="onDark">
+                    See how it works
+                  </Button>
+                </div>
+                <p className="mt-14 border-t border-white/14 pt-6 text-caption text-white/45 max-w-[72ch]">
+                  {COMPANY.brand} is operated by {COMPANY.legalName}. Not a bank.
+                  Not an NBFC. We do not lend.
+                </p>
+              </Reveal>
             </div>
-            <p className="mt-14 border-t border-white/14 pt-6 text-caption text-white/45 max-w-[72ch]">
-              {COMPANY.brand} is operated by {COMPANY.legalName}. Not a bank.
-              Not an NBFC. We do not lend.
-            </p>
-          </Reveal>
+            <div className="order-1 lg:order-2">
+              <HeroLogoStage />
+            </div>
+          </div>
         </Shell>
       </section>
 
       {/* ══ VALUES ══ */}
-      <section className="defer-paint bg-surface border-b border-line">
+      <section className="defer-paint section-y bg-surface">
         <Shell>
-          <RevealGroup className="grid grid-cols-2 lg:grid-cols-4">
+          <RevealGroup className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
             {VALUES.map((v, i) => (
-              <RevealItem
-                key={v.name}
-                className={`py-9 lg:py-11 ${
-                  i > 0 ? "lg:border-l lg:border-line lg:pl-9" : ""
-                } ${i % 2 === 1 ? "border-l border-line pl-6 lg:pl-9" : "pr-6"}`}
-              >
-                <span className="font-mono text-mono-label uppercase text-blue-600">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h2 className="mt-3 text-h3">{v.name}</h2>
-                <p className="mt-2 text-caption text-slate-600">{v.body}</p>
+              <RevealItem key={v.name}>
+                <Card className="h-full p-7 lg:p-8">
+                  <span
+                    aria-hidden
+                    className="grid size-9 place-items-center rounded-md grad-signal font-mono text-[0.75rem] font-bold text-white"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="mt-6 text-h3">{v.name}</h2>
+                  <p className="mt-2 text-caption text-slate-600">{v.body}</p>
+                </Card>
               </RevealItem>
             ))}
           </RevealGroup>
@@ -228,9 +244,9 @@ export default function HomePage() {
             </p>
           </Reveal>
 
-          <RevealGroup className="mt-16 grid gap-px sm:grid-cols-2 bg-white/12">
+          <RevealGroup className="mt-16 grid gap-4 sm:grid-cols-2">
             {RIGOUR.map((r) => (
-              <RevealItem key={r.label} className="bg-navy-900 p-8 md:p-10">
+              <RevealItem key={r.label} className="glass rounded-xl p-8 md:p-10">
                 <span className="font-mono text-mono-label uppercase text-blue-300">
                   {r.label}
                 </span>
@@ -374,7 +390,7 @@ export default function HomePage() {
               <RevealItem key={ch.key}>
                 <a
                   href={ch.href}
-                  className="flex h-full flex-col rounded-lg border border-white/16 p-8
+                  className="glass flex h-full flex-col rounded-xl p-8
                     transition-colors duration-[320ms] hover:bg-white/[0.06]"
                 >
                   <span className="font-mono text-mono-label uppercase text-blue-300">

@@ -12,9 +12,9 @@ export default function NotFound() {
           The address may have changed, or the link may be incomplete. Here is
           where most people are heading.
         </p>
-        <ul className="mt-12 grid gap-px sm:grid-cols-2 lg:grid-cols-3 bg-white/12 max-w-[900px]">
+        <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 max-w-[900px]">
           {PRODUCTS.slice(0, 6).map((p) => (
-            <li key={p.slug} className="bg-navy-900">
+            <li key={p.slug} className="glass rounded-lg">
               <Link
                 href={`/services/${p.slug}`}
                 className="flex items-center justify-between gap-3 p-6 group hover:text-blue-300 transition-colors"

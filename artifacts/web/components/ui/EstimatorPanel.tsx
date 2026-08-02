@@ -80,7 +80,10 @@ export function EstimatorPanel() {
   }, [amount, rate, years]);
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-6 sm:p-9 shadow-md">
+    <div className="relative rounded-xl border border-line bg-surface p-6 sm:p-9 overflow-hidden
+      shadow-[0_1px_2px_rgba(18,23,47,0.04),0_18px_40px_-24px_rgba(18,23,47,0.22)]
+      before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px
+      before:bg-gradient-to-r before:from-transparent before:via-white before:to-transparent before:opacity-70">
       <div className="grid gap-9 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
         <div className="space-y-7">
           <Field

@@ -5,6 +5,7 @@ import { ChecklistBuilder } from "@/components/ui/ChecklistBuilder";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { StatedLimit } from "@/components/ui/StatedLimit";
 import { PageClose, CLOSE } from "@/components/ui/PageClose";
+import { Card } from "@/components/ui/Card";
 
 export const metadata: Metadata = {
   title: "Document checklist",
@@ -51,11 +52,13 @@ export default function DocumentsPage() {
         title="Why lenders ask for what they ask for."
         lede="Documentation feels arbitrary until you know what is being read. Four things worth understanding before you gather anything." className="defer-paint"
       >
-        <RevealGroup className="mt-14 grid gap-px sm:grid-cols-2 bg-line">
+        <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2">
           {WHY.map((w) => (
-            <RevealItem key={w.t} className="bg-surface p-8">
-              <h3 className="text-h3">{w.t}</h3>
-              <p className="mt-3 text-body text-slate-600">{w.b}</p>
+            <RevealItem key={w.t}>
+              <Card className="h-full p-8">
+                <h3 className="text-h3">{w.t}</h3>
+                <p className="mt-3 text-body text-slate-600">{w.b}</p>
+              </Card>
             </RevealItem>
           ))}
         </RevealGroup>
