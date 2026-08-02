@@ -54,3 +54,9 @@ next-env.d.ts
 out/
 .vercel
 .lighthouseci/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+.runtimeconfig.json
