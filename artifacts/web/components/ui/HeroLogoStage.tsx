@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -10,7 +10,6 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { gsap } from "gsap";
 import { Reveal } from "@/components/ui/Reveal";
 import { emitBrandEnergy } from "@/lib/brandEnergyBus";
 
@@ -102,9 +101,7 @@ function EnergyCheck({
 
 export function HeroLogoStage() {
   const reduce = useReducedMotion();
-  const sweepRef = useRef<HTMLSpanElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const filterId = useId();
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -155,23 +152,6 @@ export function HeroLogoStage() {
     setEnergyPhase((p) => (p === "charging" ? "idle" : p));
   };
 
-  useEffect(() => {
-    const el = sweepRef.current;
-    if (!el || reduce) return;
-    const ctx = gsap.context(() => {
-      gsap.set(el, { xPercent: -140, rotate: 24 });
-      gsap.to(el, {
-        xPercent: 140,
-        duration: 3.6,
-        ease: "power2.inOut",
-        delay: 1.8,
-        repeat: -1,
-        repeatDelay: 6,
-      });
-    });
-    return () => ctx.revert();
-  }, [reduce]);
-
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reduce || e.pointerType !== "mouse") return;
     const rect = stageRef.current?.getBoundingClientRect();
@@ -186,14 +166,6 @@ export function HeroLogoStage() {
 
   return (
     <Reveal className="relative mx-auto aspect-square w-full max-w-[34rem]">
-      {/* Static, cheap lens-distortion for the glass tier only — never touches the mark itself. */}
-      <svg aria-hidden className="absolute size-0" focusable="false">
-        <filter id={filterId} x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012" numOctaves={2} seed={7} result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale={5} />
-        </filter>
-      </svg>
-
       <div
         ref={stageRef}
         onPointerMove={onPointerMove}
@@ -215,17 +187,7 @@ export function HeroLogoStage() {
           transition={reduce ? undefined : { duration: 16, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* cinematic vignette — pulls the eye back to the mark, never noticeable on its own */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -inset-[8%] rounded-[50%]"
-          style={{
-            background:
-              "radial-gradient(ellipse 62% 60% at 50% 48%, transparent 55%, rgba(2,4,16,0.22) 100%)",
-          }}
-        />
-
-        {/* tier 2 · aurora + light rays + glass — the volumetric core */}
+        {/* tier 2 · aurora + light rays — the volumetric core */}
         <motion.div className="pointer-events-none absolute inset-0" style={{ x: glowX, y: glowY }}>
           <motion.span
             aria-hidden
@@ -275,20 +237,6 @@ export function HeroLogoStage() {
               reduce ? undefined : { duration: 15, repeat: Infinity, ease: "easeInOut", delay: 2 }
             }
           />
-
-          {/* glass — organic, near-invisible refractive hint, never a panel */}
-          <span
-            aria-hidden
-            className="hero-glass absolute inset-[10%] overflow-hidden"
-            style={{ filter: reduce ? undefined : `url(#${filterId})` }}
-          >
-            <span className="grain absolute inset-0" />
-            <span
-              ref={sweepRef}
-              className="absolute inset-y-[-30%] left-1/2 w-1/4 -translate-x-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent mix-blend-overlay"
-              style={{ filter: "blur(16px)" }}
-            />
-          </span>
         </motion.div>
 
         {/* tier 3 · particles — mid-air */}

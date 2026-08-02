@@ -295,24 +295,6 @@
   }
 
   /*
-     Hero glass — an organic hint of a refractive surface behind the mark,
-     deliberately never a circle or panel. The irregular radius plus very
-     low opacity means it reads as "the air here bends light slightly",
-     not as a badge the logo sits inside.
-  */
-  .hero-glass {
-    border-radius: 42% 58% 63% 37% / 46% 41% 59% 54%;
-    background-color: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-top-color: rgba(255, 255, 255, 0.1);
-  }
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .hero-glass {
-      backdrop-filter: blur(52px) saturate(172%);
-    }
-  }
-
-  /*
      Brand mark energy — the navbar logo's one-time load-in and hover state.
      All colour lives here so Logo.tsx only ever drives opacity/transform;
      the mark's own pixels are never touched.
@@ -520,7 +502,7 @@
       border: 1px solid CanvasText;
       forced-color-adjust: none;
     }
-    .grain, .hero-glass,
+    .grain,
     .brand-bloom, .brand-ring, .brand-hover-glow, .brand-sweep,
     .nav-edge, .nav-glow { display: none; }
     :focus-visible { outline: 3px solid Highlight !important; }
@@ -541,7 +523,7 @@
 
   /* Print: the legal documents must be printable and readable */
   @media print {
-    .glass, .grain, .hero-glass, header, footer nav, [data-no-print] { display: none !important; }
+    .glass, .grain, header, footer nav, [data-no-print] { display: none !important; }
     body { background: #fff !important; color: #000 !important; }
     .grad-depth, .grad-signal { background: #fff !important; color: #000 !important; }
     a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; }
