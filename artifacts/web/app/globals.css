@@ -467,21 +467,6 @@
     will-change: transform;
   }
   .lift:hover { transform: translateY(-6px); }
-
-  /*
-     content-visibility: auto was here to skip layout/paint for below-fold
-     sections. Measured (CDP CPU-throttled trace + repeated Lighthouse runs)
-     that its skip → render transition intermittently reports a later
-     sibling at a transient zero-size rect, registering as a ~0.3 CLS hit —
-     reproducible on multiple pages, including the homepage. Total Blocking
-     Time is 0ms on every page in this site regardless, so the deferral was
-     buying nothing measurable while carrying a real, if intermittent, CLS
-     risk. Both classes are kept as harmless no-ops rather than removing
-     `defer-paint`/`defer-paint-tall` from every call site.
-  */
-  .defer-paint,
-  .defer-paint-tall {
-  }
 }
 
 /* ============================================================

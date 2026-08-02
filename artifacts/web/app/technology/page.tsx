@@ -43,7 +43,7 @@ export default function TechnologyPage() {
         crumbs={[{ label: "Technology" }]}
       />
 
-      <Section ground="canvas" index="02" label="Surfaces" meta="Four products" title="One ecosystem, four surfaces." className="defer-paint">
+      <Section ground="canvas" index="02" label="Surfaces" meta="Four products" title="One ecosystem, four surfaces.">
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {SURFACES.map((s) => (
             <RevealItem key={s.n}>
@@ -66,7 +66,7 @@ export default function TechnologyPage() {
         label="Security"
         meta="How data is handled"
         title="What happens to your documents."
-        lede="A facilitation company holds identity documents, income proof and property papers. These are the controls that apply to them." className="defer-paint"
+        lede="A facilitation company holds identity documents, income proof and property papers. These are the controls that apply to them."
       >
         <RevealGroup className="mt-14 grid gap-4 sm:grid-cols-2">
           {SECURITY.map((s) => (
@@ -84,7 +84,7 @@ export default function TechnologyPage() {
         </Reveal>
       </Section>
 
-      <Section ground="surface" index="04" label="Standards" meta="Operating discipline" title="The standards behind the platform." className="defer-paint">
+      <Section ground="surface" index="04" label="Standards" meta="Operating discipline" title="The standards behind the platform.">
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {RIGOUR.map((r) => (
             <RevealItem key={r.label}>

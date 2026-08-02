@@ -40,7 +40,7 @@ export default function PartnersPage() {
         </div>
       </PageHeader>
 
-      <Section ground="canvas" index="02" label="Proposition" meta="What we bring" title="What a partnership with us looks like." className="defer-paint">
+      <Section ground="canvas" index="02" label="Proposition" meta="What we bring" title="What a partnership with us looks like.">
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {OFFER.map((o, i) => (
             <RevealItem key={o.t}>
@@ -62,12 +62,12 @@ export default function PartnersPage() {
         label="Current partners"
         meta="Reserved"
         title="Institutions we work with."
-        lede={LIMITS.partners} className="defer-paint"
+        lede={LIMITS.partners}
       >
         <Reveal><div className="mt-14"><PartnerGrid /></div></Reveal>
       </Section>
 
-      <Section ground="surface" index="04" label="Compliance" meta="Our posture" title="How we represent your products." className="defer-paint">
+      <Section ground="surface" index="04" label="Compliance" meta="Our posture" title="How we represent your products.">
         <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <div className="space-y-5 text-body text-slate-600">

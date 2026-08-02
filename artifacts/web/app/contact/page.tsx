@@ -33,7 +33,7 @@ export default function ContactPage() {
         crumbs={[{ label: "Contact" }]}
       />
 
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
         <RevealGroup className="grid gap-5 md:grid-cols-3">
           {CHANNELS.map((c) => (
             <RevealItem key={c.k}>
@@ -55,7 +55,7 @@ export default function ContactPage() {
         </RevealGroup>
       </Section>
 
-      <Section ground="surface" index="02" label="Enquiry" meta="Four fields" title="Or write to us here." className="defer-paint">
+      <Section ground="surface" index="02" label="Enquiry" meta="Four fields" title="Or write to us here.">
         <div className="mt-12 grid gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
           <Reveal><EnquiryForm /></Reveal>
           <div className="space-y-8">
@@ -88,7 +88,7 @@ export default function ContactPage() {
         </div>
       </Section>
 
-      <Section ground="depth" index="03" label="Not yet" meta="The honest answer" title="If your file is not ready, we will tell you." className="defer-paint">
+      <Section ground="depth" index="03" label="Not yet" meta="The honest answer" title="If your file is not ready, we will tell you.">
         <Reveal>
           <StatedLimit tone="dark" title="And if the answer is not yet" className="mt-12 measure">
             Sometimes the honest answer is to wait. We will tell you what stands

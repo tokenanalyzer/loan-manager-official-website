@@ -107,8 +107,6 @@ const sl = src("components/ui/StatedLimit.tsx");
 /attention/.test(sl) && !/text-error/.test(sl) ? ok("StatedLimit amber, not red") : wn("check StatedLimit colour");
 
 console.log("\n━━ 6. PERFORMANCE ━━");
-const dp = pages.filter(p => /defer-paint/.test(src(p))).length;
-dp ? ok(`content-visibility on below-fold sections in ${dp} pages`) : wn("no content-visibility");
 /next\/font/.test(l) ? ok("self-hosted fonts via next/font (no render-blocking request)") : er("external font request");
 /display: "swap"/.test(l) ? ok("font-display: swap") : wn("no font-display");
 const clientComps = comps.filter(f => /^"use client"/.test(src(f)));

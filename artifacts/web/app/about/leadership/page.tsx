@@ -25,7 +25,7 @@ export default function LeadershipPage() {
         lede="A facilitation company is only as good as the people answerable for it. These are ours, and what each of them owns."
         crumbs={[{ label: "About", href: "/about" }, { label: "Leadership" }]}
       />
-      <Section ground="canvas" className="defer-paint-tall">
+      <Section ground="canvas">
         {/* The page h1 already reads "Named people, with defined responsibilities.";
             this sr-only h2 keeps the heading tree unbroken (h1 → h2 → h3 on each
             card) for assistive tech and Lighthouse's heading-order audit, without

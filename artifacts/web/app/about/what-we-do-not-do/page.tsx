@@ -38,7 +38,7 @@ export default function WhatWeDoNotDoPage() {
         crumbs={[{ label: "About", href: "/about" }, { label: "What we do not do" }]}
       />
 
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
         <RevealGroup className="grid gap-5 sm:grid-cols-2">
           {NOT.map((n) => (
             <RevealItem key={n.t}>
@@ -52,7 +52,7 @@ export default function WhatWeDoNotDoPage() {
         </RevealGroup>
       </Section>
 
-      <Section ground="depth" index="02" label="What we do" meta="The other side" title="What we do, precisely." className="defer-paint">
+      <Section ground="depth" index="02" label="What we do" meta="The other side" title="What we do, precisely.">
         <Reveal>
           <p className="mt-8 text-body-lg text-white/75 measure">{IDENTITY.does}</p>
           <StatedLimit tone="dark" className="mt-12 measure" lead={LIMITS.approvalLead}>{LIMITS.approval}</StatedLimit>

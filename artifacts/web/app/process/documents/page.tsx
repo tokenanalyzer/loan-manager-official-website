@@ -33,7 +33,7 @@ export default function DocumentsPage() {
         crumbs={[{ label: "How it works", href: "/process" }, { label: "Documents" }]}
       />
 
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
         <Reveal>
           <ChecklistBuilder />
           <StatedLimit title="Requirements vary" className="mt-12 measure">
@@ -50,7 +50,7 @@ export default function DocumentsPage() {
         label="Reasoning"
         meta="Why each is asked"
         title="Why lenders ask for what they ask for."
-        lede="Documentation feels arbitrary until you know what is being read. Four things worth understanding before you gather anything." className="defer-paint"
+        lede="Documentation feels arbitrary until you know what is being read. Four things worth understanding before you gather anything."
       >
         <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2">
           {WHY.map((w) => (

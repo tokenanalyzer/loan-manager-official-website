@@ -110,7 +110,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ VALUES ══ */}
-      <section className="defer-paint section-y bg-surface">
+      <section className="section-y bg-surface">
         <Shell>
           <RevealGroup className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">
             {VALUES.map((v, i) => (
@@ -132,7 +132,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 02 · DECLARATION ══ Purpose: compliance-first, above any product */}
-      <section className="defer-paint section-y bg-canvas">
+      <section className="section-y bg-canvas">
         <Shell>
           <Reveal>
             <LedgerLine index="02" label="Declaration" meta="What we are" />
@@ -162,7 +162,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 03 · SERVICES ══ Purpose: route by intent */}
-      <section className="defer-paint section-y bg-surface">
+      <section className="section-y bg-surface">
         <Shell>
           <Reveal>
             <LedgerLine index="03" label="Services" meta="Seven routes" />
@@ -207,7 +207,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 04 · PROCESS ══ Purpose: demonstrate the mechanism */}
-      <section className="defer-paint section-y bg-canvas">
+      <section className="section-y bg-canvas">
         <Shell>
           <Reveal>
             <LedgerLine index="04" label="Process" meta="Four stages" />
@@ -225,7 +225,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 05 · RIGOUR ══ Purpose: prove distribution quality to lenders */}
-      <section className="defer-paint section-y grad-depth text-white">
+      <section className="section-y grad-depth text-white">
         <Shell>
           <Reveal>
             <LedgerLine
@@ -259,7 +259,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 06 · ESTIMATOR ══ Purpose: value with zero data taken */}
-      <section className="defer-paint section-y bg-surface">
+      <section className="section-y bg-surface">
         <Shell>
           <Reveal>
             <LedgerLine index="06" label="Estimator" meta="Runs in your browser" />
@@ -274,7 +274,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 07 · PARTNERS ══ Purpose: institutional credibility, reserved */}
-      <section className="defer-paint section-y bg-navy-900 text-white">
+      <section className="section-y bg-navy-900 text-white">
         <Shell>
           <Reveal>
             <LedgerLine
@@ -300,7 +300,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 08 · TRANSPARENCY ══ Purpose: answer the hostile question first */}
-      <section className="defer-paint section-y bg-linen">
+      <section className="section-y bg-linen">
         <Shell>
           <Reveal>
             <LedgerLine index="08" label="Transparency" meta="How we are paid" />
@@ -335,7 +335,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 09 · LEADERSHIP ══ Purpose: named accountability */}
-      <section className="defer-paint section-y bg-canvas">
+      <section className="section-y bg-canvas">
         <Shell>
           <Reveal>
             <LedgerLine index="09" label="Leadership" meta="Accountability" />
@@ -354,7 +354,7 @@ export default function HomePage() {
       </section>
 
       {/* ══ 10 · CONTACT ══ Purpose: convert */}
-      <section className="defer-paint section-y grad-depth text-white">
+      <section className="section-y grad-depth text-white">
         <Shell>
           <Reveal>
             <LedgerLine index="10" label="Contact" meta="Get in touch" tone="dark" />

@@ -41,7 +41,7 @@ export default function HowWeArePaidPage() {
         crumbs={[{ label: "About", href: "/about" }, { label: "How we are paid" }]}
       />
 
-      <Section ground="canvas" index="02" label="The flow" meta="Four facts" className="defer-paint">
+      <Section ground="canvas" index="02" label="The flow" meta="Four facts">
         <RevealGroup className="mt-4 divide-y divide-line border-y border-line">
           {FLOW.map((f) => (
             <RevealItem key={f.n} className="grid gap-4 py-8 md:grid-cols-[80px_1fr] md:gap-10">
@@ -60,13 +60,13 @@ export default function HowWeArePaidPage() {
         </Reveal>
       </Section>
 
-      <Section ground="surface" index="03" label="Questions" title="The uncomfortable ones, answered." className="defer-paint">
+      <Section ground="surface" index="03" label="Questions" title="The uncomfortable ones, answered.">
         <div className="mt-12 max-w-[860px]">
           <Reveal><Accordion items={FAQ} /></Reveal>
         </div>
       </Section>
 
-      <Section ground="depth" index="04" label="Agreement" meta="With the lender" title="Your loan agreement is not with us." className="defer-paint">
+      <Section ground="depth" index="04" label="Agreement" meta="With the lender" title="Your loan agreement is not with us.">
         <Reveal>
           <StatedLimit tone="dark" title="Your agreement is with the lender" className="mt-12 measure">
             {LIMITS.agreement}

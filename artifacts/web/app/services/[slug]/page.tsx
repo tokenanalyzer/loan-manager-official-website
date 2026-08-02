@@ -90,7 +90,7 @@ export default async function ProductPage({
         index="02"
         label="Suitability"
         meta="Both directions"
-        title="Who this suits — and who it does not." className="defer-paint"
+        title="Who this suits — and who it does not."
       >
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
           <Reveal>
@@ -131,7 +131,7 @@ export default async function ProductPage({
         label="Assessment"
         meta="By the lender"
         title="What lending institutions typically assess."
-        lede="We do not assess your eligibility. This is what the institutions receiving your file generally look at, so you know what your application is being read against." className="defer-paint"
+        lede="We do not assess your eligibility. This is what the institutions receiving your file generally look at, so you know what your application is being read against."
       >
         <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2">
           {d.assessment.map((a) => (
@@ -152,7 +152,7 @@ export default async function ProductPage({
         label="Failure modes"
         meta="Told plainly"
         title="Common reasons applications like this fail."
-        lede="Most rejections are preparation failures, not eligibility failures. Every one of these is cheaper to fix before submission than after a decline." className="defer-paint"
+        lede="Most rejections are preparation failures, not eligibility failures. Every one of these is cheaper to fix before submission than after a decline."
       >
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {d.failures.map((f, i) => (
@@ -176,7 +176,7 @@ export default async function ProductPage({
         label="Documents"
         meta="What to gather"
         title="Documents typically required."
-        lede="Requirements differ by institution and by profile. This is the working set — gather these and the preparation stage moves quickly." className="defer-paint"
+        lede="Requirements differ by institution and by profile. This is the working set — gather these and the preparation stage moves quickly."
       >
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {d.documents.map((g) => (
@@ -209,7 +209,7 @@ export default async function ProductPage({
         index="06"
         label="Process"
         meta="Four stages"
-        title={`How we handle a ${d.name.toLowerCase()} file.`} className="defer-paint"
+        title={`How we handle a ${d.name.toLowerCase()} file.`}
       >
         <ProcessTrack />
       </Section>
@@ -220,7 +220,7 @@ export default async function ProductPage({
         index="07"
         label="Questions"
         meta="Asked honestly"
-        title="Questions people ask us." className="defer-paint"
+        title="Questions people ask us."
       >
         <div className="mt-12 max-w-[860px]">
           <Reveal>
@@ -230,7 +230,7 @@ export default async function ProductPage({
       </Section>
 
       {/* Next step + related */}
-      <Section ground="depth" index="08" label="Next step" meta="No commitment" className="defer-paint">
+      <Section ground="depth" index="08" label="Next step" meta="No commitment">
         <div className="mt-12 grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
           <div>
             <Reveal>

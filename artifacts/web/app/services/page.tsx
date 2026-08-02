@@ -28,7 +28,7 @@ export default function ServicesPage() {
         crumbs={[{ label: "Services" }]}
       />
 
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
         <RevealGroup className="grid gap-6 md:grid-cols-2">
           {PRODUCTS.map((p) => {
             const d = PRODUCT_DETAIL[p.slug];
