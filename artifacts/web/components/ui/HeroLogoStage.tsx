@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -11,6 +12,7 @@ import {
 } from "framer-motion";
 import { gsap } from "gsap";
 import { Reveal } from "@/components/ui/Reveal";
+import { emitBrandEnergy } from "@/lib/brandEnergyBus";
 
 /**
  * The hero's centerpiece — a scene, not a badge. No shape ever fully
@@ -32,6 +34,71 @@ const PARTICLES = [
   { top: "4%", left: "52%", size: 2, blur: 1.5, dur: 11, delay: 2 },
   { top: "94%", left: "48%", size: 3, blur: 0.5, dur: 8.5, delay: 0.5 },
 ] as const;
+
+/**
+ * Hover energy — approximating the position of the two check marks inside
+ * the artwork (lower-right quadrant of the mark). Two divergent, gently
+ * curved exits: one drifts down-left, one down-right, reading as "sent
+ * onward" toward the team below, never a straight mechanical line.
+ */
+const CHARGE_MS = 2000;
+const LAUNCH_MS = 1650;
+const CHECK_ORIGINS: { top: string; left: string; dx: number[]; dy: number[] }[] = [
+  { top: "54%", left: "55%", dx: [0, -16, -44], dy: [0, 44, 118] },
+  { top: "63%", left: "65%", dx: [0, 20, 50], dy: [0, 48, 124] },
+];
+
+function EnergyCheck({
+  origin,
+  phase,
+}: {
+  origin: (typeof CHECK_ORIGINS)[number];
+  phase: "charging" | "launching";
+}) {
+  const launching = phase === "launching";
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute"
+      style={{ top: origin.top, left: origin.left }}
+    >
+      {/* trailing echo — a half-step behind, softer, selling the light trail */}
+      {launching && (
+        <motion.span
+          className="absolute -inset-2 rounded-full bg-blue-300/40 blur-[6px]"
+          initial={{ x: 0, y: 0, opacity: 0.5, scale: 0.9 }}
+          animate={{ x: origin.dx, y: origin.dy, opacity: [0.45, 0.3, 0], scale: [0.9, 0.7, 0.3] }}
+          transition={{ duration: LAUNCH_MS / 1000, ease: [0.3, 0, 0.2, 1], delay: 0.07 }}
+        />
+      )}
+      <motion.span
+        className="relative block size-4 rounded-full"
+        style={{ filter: "drop-shadow(0 0 6px rgba(122,158,255,0.9)) drop-shadow(0 0 14px rgba(29,111,242,0.6))" }}
+        initial={{ opacity: 0, scale: 0.6, x: 0, y: 0 }}
+        animate={
+          launching
+            ? { opacity: [0.95, 0.9, 0], scale: [1, 0.8, 0.35], x: origin.dx, y: origin.dy }
+            : { opacity: [0.12, 0.85], scale: [0.6, 1] }
+        }
+        transition={
+          launching
+            ? { duration: LAUNCH_MS / 1000, ease: [0.3, 0, 0.2, 1] }
+            : { duration: CHARGE_MS / 1000, ease: "easeInOut" }
+        }
+      >
+        <svg viewBox="0 0 24 24" fill="none" className="size-full">
+          <path
+            d="M5 13l4 4L19 7"
+            stroke="rgb(191,216,255)"
+            strokeWidth={3.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </motion.span>
+    </span>
+  );
+}
 
 export function HeroLogoStage() {
   const reduce = useReducedMotion();
@@ -58,6 +125,35 @@ export function HeroLogoStage() {
   // The reflection lags: same direction, damped amplitude — it is following, not leading.
   const reflectionX = useTransform(springX, [-0.5, 0.5], [-9, 9]);
   const reflectionY = useTransform(springY, [-0.5, 0.5], [4, -4]);
+
+  const [energyPhase, setEnergyPhase] = useState<"idle" | "charging" | "launching">("idle");
+  const chargeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const launchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (chargeTimer.current) clearTimeout(chargeTimer.current);
+      if (launchTimer.current) clearTimeout(launchTimer.current);
+    },
+    []
+  );
+
+  const onMarkEnter = (e: React.PointerEvent) => {
+    if (reduce || e.pointerType !== "mouse") return;
+    setEnergyPhase("charging");
+    chargeTimer.current = setTimeout(() => {
+      setEnergyPhase("launching");
+      emitBrandEnergy();
+      launchTimer.current = setTimeout(() => setEnergyPhase("idle"), LAUNCH_MS);
+    }, CHARGE_MS);
+  };
+  const onMarkLeave = () => {
+    if (chargeTimer.current) {
+      clearTimeout(chargeTimer.current);
+      chargeTimer.current = null;
+    }
+    setEnergyPhase((p) => (p === "charging" ? "idle" : p));
+  };
 
   useEffect(() => {
     const el = sweepRef.current;
@@ -117,6 +213,16 @@ export function HeroLogoStage() {
           }}
           animate={reduce ? undefined : { opacity: [0.5, 0.85, 0.5] }}
           transition={reduce ? undefined : { duration: 16, repeat: Infinity, ease: "easeInOut" }}
+        />
+
+        {/* cinematic vignette — pulls the eye back to the mark, never noticeable on its own */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -inset-[8%] rounded-[50%]"
+          style={{
+            background:
+              "radial-gradient(ellipse 62% 60% at 50% 48%, transparent 55%, rgba(2,4,16,0.22) 100%)",
+          }}
         />
 
         {/* tier 2 · aurora + light rays + glass — the volumetric core */}
@@ -226,17 +332,49 @@ export function HeroLogoStage() {
                 }
           }
           animate={reduce ? undefined : { y: [0, -11, 0], scale: [1, 1.017, 1] }}
-          transition={reduce ? undefined : { duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          transition={
+            reduce
+              ? undefined
+              : {
+                  // Deliberately desynced periods (10s / 12.4s) — two loops that
+                  // never repeat in perfect lockstep read as alive; identical
+                  // periods read as a mechanical, robotic pulse.
+                  y: { duration: 10, repeat: Infinity, ease: "easeInOut" },
+                  scale: { duration: 12.4, repeat: Infinity, ease: "easeInOut", delay: 0.6 },
+                }
+          }
         >
-          <div className="relative w-[52%] aspect-[1076/1200] drop-shadow-[0_36px_80px_rgba(4,6,26,0.6)]">
+          <div
+            onPointerEnter={onMarkEnter}
+            onPointerLeave={onMarkLeave}
+            className="relative w-[52%] aspect-[1076/1200] drop-shadow-[0_36px_80px_rgba(4,6,26,0.6)]"
+          >
+            {/* premium rim glow — hugs the mark itself, distinct from the ambient aurora,
+                the one thing that makes it read as a lit object rather than a flat cutout */}
+            <motion.span
+              aria-hidden
+              className="pointer-events-none absolute -inset-[14%] rounded-[32%] blur-2xl"
+              style={{
+                background:
+                  "radial-gradient(ellipse 60% 58% at 50% 48%, rgba(122,158,255,0.32) 0%, transparent 72%)",
+              }}
+              animate={reduce ? undefined : { opacity: [0.55, 0.95, 0.55] }}
+              transition={reduce ? undefined : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
+            />
             <Image
               src="/brand/logo.png"
               alt=""
               fill
               priority
               sizes="(min-width: 1024px) 280px, (min-width: 768px) 240px, 180px"
-              className="object-contain"
+              className="relative object-contain"
             />
+            <AnimatePresence>
+              {energyPhase !== "idle" &&
+                CHECK_ORIGINS.map((origin, i) => (
+                  <EnergyCheck key={i} origin={origin} phase={energyPhase} />
+                ))}
+            </AnimatePresence>
           </div>
         </motion.div>
 
@@ -248,11 +386,12 @@ export function HeroLogoStage() {
         >
           <div className="w-[52%] aspect-[1076/1200]" />
           <div
-            className="relative w-[52%] aspect-[1076/1200] opacity-[0.14]"
+            className="relative w-[52%] aspect-[1076/1200] opacity-[0.12]"
             style={{
               transform: "scaleY(-1)",
-              maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 60%)",
-              WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.6), transparent 60%)",
+              filter: "blur(1.5px)",
+              maskImage: "linear-gradient(to bottom, rgba(0,0,0,0.55), transparent 58%)",
+              WebkitMaskImage: "linear-gradient(to bottom, rgba(0,0,0,0.55), transparent 58%)",
             }}
           >
             <Image src="/brand/logo.png" alt="" fill className="object-contain" />

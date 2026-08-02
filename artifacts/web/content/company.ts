@@ -254,17 +254,17 @@ export interface Leader {
 
 export const LEADERSHIP: Leader[] = [
   {
-    name: "[Founder name]",
+    name: "Farooque Sheikh",
     role: "Founder",
     accountableFor:
       "Lender relationships, facilitation standards and the conduct of the firm.",
-    photo: null,
+    photo: "/team/founder-farooque-sheikh.jpg",
   },
   {
-    name: "[Co-Founder name]",
-    role: "Co-Founder & Developer",
+    name: "Adil Husain",
+    role: "Developer & Co-Founder",
     accountableFor:
       "The customer app, employee tools, CRM, and the security of customer data.",
-    photo: null,
+    photo: "/team/developer-adil-husain.jpg",
   },
 ];

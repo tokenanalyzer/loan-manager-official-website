@@ -109,6 +109,30 @@ export function Logo({
                 group-hover:translate-x-[320%] group-hover:opacity-100"
             />
           </span>
+          {/* idle: the same highlight, drawn once every few seconds on its own —
+              barely there, just enough that the mark never reads as inert.
+              Always mounted (never conditionally rendered on `reduce`) so the
+              server and client trees stay identical — only the animation
+              itself is switched off, which is hydration-safe. */}
+          <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-lg">
+            <motion.span
+              className="brand-sweep absolute inset-y-[-60%] -left-1/2 w-1/4 -rotate-12"
+              style={{ opacity: reduce ? 0 : 0.55 }}
+              initial={{ x: "0%" }}
+              animate={reduce ? { x: "0%" } : { x: "340%" }}
+              transition={
+                reduce
+                  ? { duration: 0 }
+                  : {
+                      duration: 1.3,
+                      ease: [0.3, 0, 0.2, 1],
+                      delay: 3,
+                      repeat: Infinity,
+                      repeatDelay: 8.5,
+                    }
+              }
+            />
+          </span>
           {/* hover: tiny particles appearing around the mark */}
           {HOVER_PARTICLES.map((p, i) => (
             <span
@@ -148,7 +172,7 @@ export function Logo({
             initial={reduce ? "visible" : "hidden"}
             animate="visible"
             className={cn(
-              "block font-extrabold tracking-[0.07em] text-[1.0625rem]",
+              "block font-extrabold tracking-[0.085em] text-[1.0625rem]",
               tone === "dark" ? "text-white" : "text-ink"
             )}
           >
@@ -160,7 +184,7 @@ export function Logo({
         ) : (
           <span
             className={cn(
-              "block font-extrabold tracking-[0.07em] text-[1.0625rem]",
+              "block font-extrabold tracking-[0.085em] text-[1.0625rem]",
               tone === "dark" ? "text-white" : "text-ink"
             )}
           >

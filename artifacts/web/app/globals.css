@@ -302,12 +302,13 @@
   */
   .hero-glass {
     border-radius: 42% 58% 63% 37% / 46% 41% 59% 54%;
-    background-color: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background-color: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-top-color: rgba(255, 255, 255, 0.1);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .hero-glass {
-      backdrop-filter: blur(46px) saturate(160%);
+      backdrop-filter: blur(52px) saturate(172%);
     }
   }
 
