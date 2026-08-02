@@ -21,6 +21,7 @@ import { EstimatorPanel } from "@/components/ui/EstimatorPanel";
 import { PartnerGrid } from "@/components/ui/PartnerGrid";
 import { CredentialCard } from "@/components/ui/CredentialCard";
 import { ParallaxGlow } from "@/components/ui/ParallaxGlow";
+import { HeroLogoStage } from "@/components/ui/HeroLogoStage";
 
 export const metadata: Metadata = {
   description:
@@ -61,35 +62,50 @@ export default function HomePage() {
             marginLeft: "-35rem",
           }}
         />
+        <ParallaxGlow
+          className="pointer-events-none absolute top-1/4 right-0 h-[46rem] w-[46rem] rounded-full opacity-20"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(27,46,159,0.4) 0%, transparent 64%)",
+            marginRight: "-18rem",
+          }}
+        />
 
-        <Shell className="relative pt-40 pb-24 md:pt-56 md:pb-36">
-          <Reveal>
-            <p className="font-mono text-mono-label uppercase text-blue-300">
-              Loan facilitation · DSA · India
-            </p>
-            <h1 className="mt-7 text-display-xl max-w-[17ch]">
-              One application,
-              <br />
-              <span className="text-blue-300">prepared properly.</span>
-            </h1>
-            <p className="mt-8 text-body-lg text-white/72 measure">
-              Most loan rejections are preparation failures, not eligibility
-              failures. We verify and organise your documents, then submit one
-              application to the partner Bank or NBFC suited to your profile.
-            </p>
-            <div className="mt-11 flex flex-wrap gap-3">
-              <Button href="/contact" size="lg" arrow>
-                Talk to an advisor
-              </Button>
-              <Button href="/process" size="lg" variant="onDark">
-                See how it works
-              </Button>
+        <Shell className="relative pt-32 pb-20 md:pt-44 md:pb-28">
+          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
+            <div className="order-2 lg:order-1">
+              <Reveal>
+                <p className="font-mono text-mono-label uppercase text-blue-300">
+                  Loan facilitation · DSA · India
+                </p>
+                <h1 className="mt-7 text-display-xl max-w-[17ch]">
+                  One application,
+                  <br />
+                  <span className="text-blue-300">prepared properly.</span>
+                </h1>
+                <p className="mt-8 text-body-lg text-white/72 measure">
+                  Most loan rejections are preparation failures, not eligibility
+                  failures. We verify and organise your documents, then submit one
+                  application to the partner Bank or NBFC suited to your profile.
+                </p>
+                <div className="mt-11 flex flex-wrap gap-3">
+                  <Button href="/contact" size="lg" arrow>
+                    Talk to an advisor
+                  </Button>
+                  <Button href="/process" size="lg" variant="onDark">
+                    See how it works
+                  </Button>
+                </div>
+                <p className="mt-14 border-t border-white/14 pt-6 text-caption text-white/45 max-w-[72ch]">
+                  {COMPANY.brand} is operated by {COMPANY.legalName}. Not a bank.
+                  Not an NBFC. We do not lend.
+                </p>
+              </Reveal>
             </div>
-            <p className="mt-14 border-t border-white/14 pt-6 text-caption text-white/45 max-w-[72ch]">
-              {COMPANY.brand} is operated by {COMPANY.legalName}. Not a bank.
-              Not an NBFC. We do not lend.
-            </p>
-          </Reveal>
+            <div className="order-1 lg:order-2">
+              <HeroLogoStage />
+            </div>
+          </div>
         </Shell>
       </section>
 
