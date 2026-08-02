@@ -4,6 +4,7 @@ import { COMPANY, IDENTITY, ATTRIBUTION } from "@/content/company";
 import { SiteHeader } from "@/components/sections/SiteHeader";
 import { SiteFooter } from "@/components/sections/SiteFooter";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { Analytics } from "@/components/analytics/Analytics";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -22,6 +23,11 @@ const mono = JetBrains_Mono({
 
 const SITE = COMPANY.siteUrl;
 
+const OG_TITLE = `${COMPANY.brand} — ${COMPANY.tagline}`;
+const OG_DESCRIPTION = IDENTITY.does;
+/** The official mark, unmodified — reused as-is for link-preview cards. */
+const OG_IMAGE = { url: "/brand/logo.png", width: 1076, height: 1200, alt: `${COMPANY.brand} logo` };
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: {
@@ -37,12 +43,30 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     siteName: COMPANY.brand,
-    title: `${COMPANY.brand} — ${COMPANY.tagline}`,
-    description: IDENTITY.does,
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
     url: SITE,
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary",
+    title: OG_TITLE,
+    description: OG_DESCRIPTION,
+    images: [OG_IMAGE.url],
   },
   robots: { index: true, follow: true },
-  icons: { icon: "/brand/favicon.png" },
+  icons: {
+    icon: "/brand/favicon.png",
+    shortcut: "/brand/favicon.png",
+    apple: "/brand/favicon.png",
+  },
+  manifest: "/manifest.webmanifest",
+  // Populated only when GOOGLE_SITE_VERIFICATION is set — Next omits the
+  // <meta> tag entirely when the value is undefined, so this is inert until
+  // Search Console gives you a code to paste into .env.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+  },
 };
 
 /**
@@ -96,6 +120,22 @@ const jsonLd = {
   ],
 };
 
+/**
+ * WebSite — deliberately separate from the Organization graph above.
+ * No SearchAction: the site has no on-site search, and declaring one that
+ * doesn't exist is exactly the kind of structured-data mismatch Search
+ * Console flags.
+ */
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: COMPANY.brand,
+  url: SITE,
+  description: OG_DESCRIPTION,
+  publisher: { "@type": "Organization", name: COMPANY.brand, url: SITE },
+  inLanguage: "en-IN",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -117,6 +157,11 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+        <Analytics />
       </body>
     </html>
   );

@@ -72,6 +72,14 @@ const sm = src("app/sitemap.ts");
 const faqLd = pages.filter(p => /FAQPage/.test(src(p))).length;
 faqLd ? ok(`FAQPage schema on ${faqLd} page type(s)`) : wn("no FAQPage schema");
 /canonical/.test(src("app/services/[slug]/page.tsx")) ? ok("canonicals on dynamic routes") : wn("no canonical");
+/WebSite/.test(l) ? ok("WebSite JSON-LD present, separate from Organization") : er("no WebSite schema");
+/openGraph:\s*\{[\s\S]*images:/.test(l) ? ok("Open Graph image configured") : er("no og:image");
+/twitter:\s*\{/.test(l) ? ok("Twitter/X card configured") : er("no twitter card");
+existsSync("app/manifest.ts") ? ok("web app manifest present") : er("no manifest");
+/verification:\s*\{/.test(l) ? ok("Search Console verification wired (env-gated)") : er("no GSC verification field");
+const bc = src("components/ui/Breadcrumbs.tsx");
+/COMPANY\.siteUrl/.test(bc) && !/www\.loanmanagerapp/.test(bc)
+  ? ok("BreadcrumbList uses COMPANY.siteUrl, not a hardcoded host") : er("breadcrumb schema hardcodes a domain");
 
 console.log("\n━━ 5. TRUST & COMPLIANCE ━━");
 const CLAIM = /\b(interest rate|eligibility|eligible|EMI|approval|approved|sanction|disburse)\b/i;
@@ -116,12 +124,23 @@ JSON.parse(src("package.json")).scripts["check:claims"] ? ok("claims guard wired
 const nc = src("next.config.ts");
 /Content-Security-Policy/.test(nc) ? ok("CSP header set") : er("no CSP");
 /Strict-Transport-Security/.test(nc) ? ok("HSTS set") : wn("no HSTS");
+/X-Frame-Options/.test(nc) ? ok("X-Frame-Options set") : wn("no X-Frame-Options");
 const act = src("app/actions.ts");
 /firebase-admin/.test(act) && !files.some(f=>/from "firebase\/app"/.test(src(f)))
   ? ok("Firebase Admin server-side only — no client SDK") : er("Firebase client SDK present");
 /z\.object|safeParse/.test(act) ? ok("server-side schema validation on enquiries") : er("no input validation");
 /consentRecord/.test(act) ? ok("consent captured as evidence (DPDP)") : wn("no consent record");
 
+const an = src("components/analytics/Analytics.tsx");
+/process\.env\.NEXT_PUBLIC_GA_MEASUREMENT_ID/.test(an) && /process\.env\.NEXT_PUBLIC_CLARITY_PROJECT_ID/.test(an)
+  ? ok("GA4/Clarity read from env vars — never hardcoded") : er("analytics IDs not env-driven");
+/GA_MEASUREMENT_ID &&|CLARITY_PROJECT_ID &&/.test(an)
+  ? ok("analytics scripts render nothing when their env var is unset") : er("analytics not gated behind env vars");
+/googletagmanager\.com/.test(nc) && /clarity\.ms/.test(nc)
+  ? ok("CSP pre-allows GA4/Clarity domains — enabling later needs no code change") : wn("CSP will need editing when analytics is enabled");
+const envEx = src(".env.example");
+["GOOGLE_SITE_VERIFICATION", "NEXT_PUBLIC_GA_MEASUREMENT_ID", "NEXT_PUBLIC_CLARITY_PROJECT_ID"].every(k => envEx.includes(k))
+  ? ok(".env.example documents GSC/GA4/Clarity placeholders") : er(".env.example missing an analytics placeholder");
 
 console.log("\n━━ 8. BRAND & ENTITY ATTRIBUTION ━━");
 const co2 = src("content/company.ts");

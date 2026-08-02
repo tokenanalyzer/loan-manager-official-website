@@ -25,7 +25,12 @@ export default function LeadershipPage() {
         lede="A facilitation company is only as good as the people answerable for it. These are ours, and what each of them owns."
         crumbs={[{ label: "About", href: "/about" }, { label: "Leadership" }]}
       />
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas" className="defer-paint-tall">
+        {/* The page h1 already reads "Named people, with defined responsibilities.";
+            this sr-only h2 keeps the heading tree unbroken (h1 → h2 → h3 on each
+            card) for assistive tech and Lighthouse's heading-order audit, without
+            adding a second visible headline. */}
+        <h2 className="sr-only">Leadership</h2>
         <RevealGroup className="grid gap-6 sm:grid-cols-2 max-w-[820px]">
           {LEADERSHIP.map((p) => (
             <RevealItem key={p.role}><CredentialCard person={p} /></RevealItem>
