@@ -107,9 +107,14 @@
   --ease-out-deliberate: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Desktop type scale — 1.28 ratio */
+/* Desktop type scale — 1.28 ratio.
+   Deliberately a plain :root override, not a nested @theme block: Tailwind
+   v4 hoists every @theme declaration to a single unconditional :root, which
+   would silently discard the media-query scoping and serve this desktop
+   scale to every viewport, mobile included. A plain custom-property
+   re-declaration keeps the cascade — and the >=768px condition — intact. */
 @media (width >= 768px) {
-  @theme {
+  :root {
     --text-display-xl: 5.75rem;
     --text-display: 4.25rem;
     --text-h1: 3.125rem;
