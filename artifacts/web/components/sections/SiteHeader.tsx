@@ -123,7 +123,7 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 flex items-center justify-between gap-6">
-        <Logo />
+        <Logo size={50} className="gap-3.5" />
 
         <nav aria-label="Primary" className="hidden lg:flex items-center gap-9">
           {NAV.map((item) => (

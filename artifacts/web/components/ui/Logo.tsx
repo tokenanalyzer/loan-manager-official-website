@@ -7,6 +7,9 @@ import { COMPANY } from "@/content/company";
  * The official Loan Manager mark, placed as supplied.
  * Never redrawn, traced, recoloured, or substituted. Never animated.
  */
+/** Native mark is 1076×1200 — exact ratio, not the old 1.115 approximation. */
+const MARK_RATIO = 1200 / 1076;
+
 export function Logo({
   size = 38,
   tone = "dark",
@@ -28,9 +31,10 @@ export function Logo({
         src="/brand/logo.png"
         alt=""
         width={size}
-        height={Math.round(size * 1.115)}
+        height={Math.round(size * MARK_RATIO)}
         priority
         className="shrink-0 drop-shadow-[0_4px_14px_rgba(21,36,112,0.35)]"
+        style={{ width: size, height: Math.round(size * MARK_RATIO) }}
       />
       <span className="leading-none">
         <span

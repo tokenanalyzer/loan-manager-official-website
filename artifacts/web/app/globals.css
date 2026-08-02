@@ -99,6 +99,8 @@
   --shadow-md: 0 6px 20px rgba(18, 23, 47, 0.07);
   --shadow-lg: 0 20px 44px -16px rgba(18, 23, 47, 0.2);
   --shadow-glass: 0 8px 32px rgba(4, 6, 26, 0.36);
+  /* Ambient bloom for the hero mark — blue-500/indigo-600, already-approved hues */
+  --shadow-glow: 0 0 120px -20px rgba(29, 111, 242, 0.55), 0 0 280px -60px rgba(27, 46, 159, 0.5);
 
   /* ---- Motion ---- */
   --ease-out-quick: cubic-bezier(0.2, 0, 0, 1);
@@ -182,13 +184,21 @@
     max-width: min(68ch, 720px);
   }
 
-  /* The three permitted gradients. No others. */
+  /* The three permitted gradients. No others.
+     grad-depth carries two soft aurora blooms (blue-500, indigo-600 — the
+     same two hues .grad-signal already uses) over a three-stop base instead
+     of a flat two-stop wash. Every dark ground on the site inherits this
+     automatically since none reference raw colour values of their own. */
   .grad-depth {
-    background-image: linear-gradient(
-      160deg,
-      var(--color-abyss) 0%,
-      var(--color-navy-800) 100%
-    );
+    background-image:
+      radial-gradient(ellipse 60% 45% at 18% -8%, rgba(29, 111, 242, 0.16) 0%, transparent 62%),
+      radial-gradient(ellipse 55% 42% at 102% 6%, rgba(27, 46, 159, 0.26) 0%, transparent 60%),
+      linear-gradient(
+        165deg,
+        var(--color-abyss) 0%,
+        var(--color-navy-900) 48%,
+        var(--color-navy-800) 100%
+      );
   }
   .grad-signal {
     background-image: linear-gradient(
@@ -203,6 +213,19 @@
       rgba(255, 255, 255, 0.08) 0%,
       rgba(255, 255, 255, 0.02) 100%
     );
+  }
+
+  /*
+     Grain — a barely-there noise layer that keeps large dark gradients from
+     reading as flat digital colour. mix-blend-mode: overlay means it never
+     shifts the underlying hue, only its texture. Decorative; apply to an
+     aria-hidden absolutely-positioned element, never to content.
+  */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
   }
 
   /* Glass — permitted in 4 places only (see creative direction §6) */
@@ -394,6 +417,7 @@
       border: 1px solid CanvasText;
       forced-color-adjust: none;
     }
+    .grain { display: none; }
     :focus-visible { outline: 3px solid Highlight !important; }
     .rule, .rule-dark { background: CanvasText; }
   }
@@ -412,7 +436,7 @@
 
   /* Print: the legal documents must be printable and readable */
   @media print {
-    .glass, header, footer nav, [data-no-print] { display: none !important; }
+    .glass, .grain, header, footer nav, [data-no-print] { display: none !important; }
     body { background: #fff !important; color: #000 !important; }
     .grad-depth, .grad-signal { background: #fff !important; color: #000 !important; }
     a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.75em; }
