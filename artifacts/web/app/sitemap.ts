@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTS } from "@/content/company";
+import { COMPANY, PRODUCTS } from "@/content/company";
 import { LEGAL, LEGAL_SLUGS } from "@/content/legal";
 import { INSIGHTS } from "@/content/insights";
 
-const SITE = "https://www.loanmanagerapp.com";
+const SITE = COMPANY.siteUrl;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

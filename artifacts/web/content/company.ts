@@ -15,6 +15,9 @@ export const COMPANY = {
   tagline: "Smart Loans. Simple Process.",
   promise: "Your dreams. Our commitment.",
   model: "Loan facilitation / DSA (Direct Selling Agent) platform",
+  /** Apex domain — the website's production host. Single source of truth
+   *  for metadataBase, OpenGraph/JSON-LD URLs, sitemap.xml and robots.txt. */
+  siteUrl: "https://loanmanagerapp.com",
   address: {
     line1: "Office No. B/116, 1st Floor",
     line2: "MEK Company Industrial Area",

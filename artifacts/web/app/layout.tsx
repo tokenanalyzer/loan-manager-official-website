@@ -19,7 +19,7 @@ const mono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
-const SITE = "https://www.loanmanagerapp.com";
+const SITE = COMPANY.siteUrl;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
