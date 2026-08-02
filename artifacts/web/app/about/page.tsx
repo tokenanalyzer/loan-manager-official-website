@@ -45,14 +45,19 @@ export default function AboutPage() {
       </Section>
 
       <Section ground="surface" index="03" label="Values" meta="How we operate" title="Four commitments, stated as behaviour." className="defer-paint">
-        <RevealGroup className="mt-14 grid gap-px sm:grid-cols-2 bg-line">
+        <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2">
           {VALUES.map((v, i) => (
-            <RevealItem key={v.name} className="bg-surface p-8 md:p-10">
-              <span className="font-mono text-mono-label uppercase text-blue-600">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="mt-4 text-h2">{v.name}</h3>
-              <p className="mt-3 text-body text-slate-600">{v.body}</p>
+            <RevealItem key={v.name}>
+              <Card className="h-full p-8 md:p-10">
+                <span
+                  aria-hidden
+                  className="grid size-9 place-items-center rounded-md grad-signal font-mono text-[0.75rem] font-bold text-white"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-6 text-h2">{v.name}</h3>
+                <p className="mt-3 text-body text-slate-600">{v.body}</p>
+              </Card>
             </RevealItem>
           ))}
         </RevealGroup>

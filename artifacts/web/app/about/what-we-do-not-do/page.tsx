@@ -6,6 +6,7 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { StatedLimit } from "@/components/ui/StatedLimit";
 import { Button } from "@/components/ui/Button";
 import { PageClose, CLOSE } from "@/components/ui/PageClose";
+import { Card } from "@/components/ui/Card";
 
 export const metadata: Metadata = {
   title: "What we do not do",
@@ -38,12 +39,14 @@ export default function WhatWeDoNotDoPage() {
       />
 
       <Section ground="canvas" className="defer-paint">
-        <RevealGroup className="grid gap-px sm:grid-cols-2 bg-line">
+        <RevealGroup className="grid gap-5 sm:grid-cols-2">
           {NOT.map((n) => (
-            <RevealItem key={n.t} className="bg-surface p-8 md:p-10">
-              <span aria-hidden className="block h-1 w-9 rounded-full bg-attention" />
-              <h2 className="mt-6 text-h3">{n.t}</h2>
-              <p className="mt-3 text-body text-slate-600">{n.b}</p>
+            <RevealItem key={n.t}>
+              <Card className="h-full p-8 md:p-10">
+                <span aria-hidden className="block h-1 w-9 rounded-full bg-attention" />
+                <h2 className="mt-6 text-h3">{n.t}</h2>
+                <p className="mt-3 text-body text-slate-600">{n.b}</p>
+              </Card>
             </RevealItem>
           ))}
         </RevealGroup>

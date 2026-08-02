@@ -133,11 +133,13 @@ export default async function ProductPage({
         title="What lending institutions typically assess."
         lede="We do not assess your eligibility. This is what the institutions receiving your file generally look at, so you know what your application is being read against." className="defer-paint"
       >
-        <RevealGroup className="mt-14 grid gap-px sm:grid-cols-2 bg-line">
+        <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2">
           {d.assessment.map((a) => (
-            <RevealItem key={a.title} className="bg-surface p-8">
-              <h3 className="text-h3">{a.title}</h3>
-              <p className="mt-3 text-body text-slate-600">{a.body}</p>
+            <RevealItem key={a.title}>
+              <Card className="h-full p-8">
+                <h3 className="text-h3">{a.title}</h3>
+                <p className="mt-3 text-body text-slate-600">{a.body}</p>
+              </Card>
             </RevealItem>
           ))}
         </RevealGroup>
@@ -155,7 +157,7 @@ export default async function ProductPage({
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {d.failures.map((f, i) => (
             <RevealItem key={f.title}>
-              <div className="h-full rounded-lg border border-white/16 p-8">
+              <div className="glass h-full rounded-xl p-8">
                 <span className="font-mono text-mono-label uppercase text-attention-on-dark">
                   {String(i + 1).padStart(2, "0")}
                 </span>

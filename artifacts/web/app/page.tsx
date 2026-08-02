@@ -390,7 +390,7 @@ export default function HomePage() {
               <RevealItem key={ch.key}>
                 <a
                   href={ch.href}
-                  className="flex h-full flex-col rounded-lg border border-white/16 p-8
+                  className="glass flex h-full flex-col rounded-xl p-8
                     transition-colors duration-[320ms] hover:bg-white/[0.06]"
                 >
                   <span className="font-mono text-mono-label uppercase text-blue-300">

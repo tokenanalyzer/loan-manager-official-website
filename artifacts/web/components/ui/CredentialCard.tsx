@@ -8,6 +8,7 @@ import type { Leader } from "@/content/company";
  * composed typographic state — never a stock portrait, never a silhouette.
  */
 export function CredentialCard({ person }: { person: Leader }) {
+  const namePending = person.name.startsWith("[");
   const initials = person.name
     .replace(/[[\]]/g, "")
     .split(/\s+/)
@@ -57,7 +58,13 @@ export function CredentialCard({ person }: { person: Leader }) {
         )}
       </div>
       <div className="p-6 sm:p-7">
-        <h3 className="text-h3">{person.name}</h3>
+        {namePending ? (
+          <p className="font-mono text-mono-label uppercase text-slate-400">
+            Name to be announced
+          </p>
+        ) : (
+          <h3 className="text-h3">{person.name}</h3>
+        )}
         <p className="mt-1 text-caption font-medium text-blue-600">{person.role}</p>
         <p className="mt-4 border-t border-line pt-4 text-caption text-slate-600">
           <span className="font-mono text-mono-label uppercase text-slate-400 block mb-1.5">
