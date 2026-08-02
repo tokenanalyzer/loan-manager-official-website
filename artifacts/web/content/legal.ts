@@ -46,26 +46,25 @@ export const LEGAL: Record<string, LegalDoc> = {
       {
         heading: "Information we collect",
         body: [
-          "To process a loan facilitation request, we collect: your phone number (used to sign in via OTP); identity and address details you provide, including PAN; employment and income details; the documents you upload (for example ID proof, income proof, and other documents a specific loan category requires); and basic device and usage information needed to operate the app securely.",
-          "This website itself does not collect identity documents. Enquiry forms on this website collect only your name, phone number, city, the service you are interested in, and any message you choose to write.",
+          "To process a loan facilitation request, we collect: your phone number (used to sign in via OTP); identity and address details you provide, including PAN and Aadhaar (Aadhaar is stored as a one-way hash plus the last 4 digits only — we never store the full Aadhaar number); employment and income details; the documents you upload (e.g. ID proof, income proof, and other documents a specific loan category requires); and basic device/usage information needed to operate the app securely.",
         ],
       },
       {
         heading: "How we use your information",
         body: [
-          "We use your information to create and manage your account, review your loan application for completeness and route it to a suitable partner lender, verify the documents you submit, communicate with you about your application's status, and meet our own legal and record-keeping obligations as a facilitation platform.",
+          "We use your information to create and manage your account, evaluate and route your loan application, verify the documents you submit, communicate with you about your application's status, and meet our own legal and record-keeping obligations as a facilitation platform.",
         ],
       },
       {
         heading: "Sharing with partner Banks and NBFCs",
         body: [
-          `Because ${E} facilitates rather than lends, your application data and documents are shared with the partner Bank(s) or NBFC(s) matched to your request, solely so they can evaluate and decide on your loan. We do not sell your personal information to third parties for their own marketing purposes.`,
+          `Because ${E} facilitates rather than lends, your application data and documents are shared with the partner Bank(s) or NBFC(s) best matched to your request, solely so they can evaluate and decide on your loan. We do not sell your personal information to third parties for their own marketing purposes.`,
         ],
       },
       {
         heading: "Data security",
         body: [
-          "Uploaded documents and application data are stored using access-controlled infrastructure in the Mumbai region (asia-south1). Staff access to your documents is limited to employees assigned to your application and administrators, and every access is recorded in an audit trail.",
+          "Uploaded documents and application data are stored using access-controlled infrastructure. Staff access to your documents is limited to employees assigned to your application and administrators, and every access is recorded in an audit trail.",
         ],
       },
       {
@@ -130,13 +129,13 @@ export const LEGAL: Record<string, LegalDoc> = {
       {
         heading: "The facilitation process",
         body: [
-          "When you submit a loan application, we route it to one or more partner Banks/NBFCs for evaluation. We do not promise that any partner lender will approve your application, and we do not control the interest rate, tenure, fees, or other terms a partner lender offers — those are set by the lender and form an agreement directly between you and them.",
+          "When you submit a loan application, we route it to one or more partner Banks/NBFCs for evaluation. We do not guarantee that any partner lender will approve your application, and we do not control the interest rate, tenure, fees, or other terms a partner lender offers — those are set by the lender and form an agreement directly between you and them.", /* claims-ok */
         ],
       },
       {
         heading: "Fees",
         body: [
-          `There is no mandatory facilitation fee charged to customers by ${E}. Any fee charged separately by a partner lender will be disclosed to you before you proceed with that lender's offer.`,
+          `Any facilitation fee charged by ${E}, or any fee charged separately by a partner lender, will be disclosed to you before you proceed with that lender's offer.`,
         ],
       },
       {
@@ -191,9 +190,9 @@ export const LEGAL: Record<string, LegalDoc> = {
         ],
       },
       {
-        heading: "No certainty of approval",
+        heading: "No guarantee of approval", /* claims-ok */
         body: [
-          `Submitting an application through ${B} does not mean any partner lender will approve it, or approve it on the terms you requested. Approval, interest rate, tenure, and all other loan terms are decided solely by the partner Bank or NBFC that reviews your application.`,
+          `Submitting an application through ${B} does not guarantee that any partner lender will approve it, or approve it on the terms you requested. Approval, interest rate, tenure, and all other loan terms are decided solely by the partner Bank or NBFC that reviews your application.`, /* claims-ok */
         ],
       },
       {
@@ -223,6 +222,47 @@ export const LEGAL: Record<string, LegalDoc> = {
     ],
   },
 
+  "customer-consent": {
+    slug: "customer-consent",
+    title: "Customer Consent",
+    summary:
+      "What you consent to when you submit an application, and how to withdraw it.",
+    effective: COMPANY.legalEffective,
+    version: "1.0",
+    sections: [
+      {
+        heading: "Consent to process your application",
+        body: [
+          `By submitting a loan application, you consent to ${E} collecting, processing, and sharing your application details and documents with the partner Bank(s)/NBFC(s) we route your application to, solely for the purpose of evaluating that application. See our Privacy Policy and Loan Facilitation Disclaimer for the full detail on how this works.`,
+        ],
+      },
+      {
+        heading: "Consent to be contacted about your application",
+        body: [
+          "You consent to being contacted by phone call, SMS, WhatsApp, or email regarding your account and any active application — for example, a document re-upload request, a status update, or a question from the partner lender. This service-related contact is necessary to process your application and is not something you can opt out of while an application is active.",
+        ],
+      },
+      {
+        heading: "Marketing communications are separate and optional",
+        body: [
+          `Promotional messages about new offers or products are governed by a separate, opt-in "Marketing communications" toggle under Profile › Privacy settings. Turning it off stops promotional messages without affecting service-related contact about an active application.`,
+        ],
+      },
+      {
+        heading: "Data processing consent",
+        body: [
+          "Profile › Privacy settings also records your acceptance of our data processing policy (described in full in our Privacy Policy) with a timestamp. You can review that acceptance record at any time in the same place.",
+        ],
+      },
+      {
+        heading: "Withdrawing consent",
+        body: [
+          `You can turn off marketing communications at any time under Profile › Privacy settings. Because service-related contact and data sharing with a partner lender are necessary to process an active application, withdrawing that consent generally means withdrawing the application itself — contact ${COMPANY.contact.email} if you want to do this.`,
+        ],
+      },
+    ],
+  },
+
   "data-deletion": {
     slug: "data-deletion",
     title: "Data Deletion Policy",
@@ -240,13 +280,13 @@ export const LEGAL: Record<string, LegalDoc> = {
       {
         heading: "What happens after you request deletion",
         body: [
-          "Our team reviews and follows up on every deletion request before anything is removed, since active loan applications or loans may need to be resolved first. This can take longer if you have an active application or loan in progress.",
+          "Our team reviews and follows up on every deletion request before anything is removed, since active loan applications or loans may need to be resolved first. This can take some time if you have an active application or loan in progress.",
         ],
       },
       {
         heading: "What we retain even after deletion",
         body: [
-          "Some records — for example completed loan and payment history, and audit logs of staff access to your documents — may be retained after your account is deleted where we are legally or regulatorily required to keep them, for the period required by that obligation.",
+          "Some records — for example, completed loan and payment history, and audit logs of staff access to your documents — may be retained after your account is deleted where we are legally or regulatorily required to keep them, for the period required by that obligation.",
         ],
       },
       {
@@ -274,20 +314,31 @@ export const LEGAL: Record<string, LegalDoc> = {
       {
         heading: "Who we are",
         body: [
-          `${E} operates ${B} as a loan facilitation / DSA (Direct Selling Agent) platform. ${E} is not a lender, a bank, or a non-banking financial company (NBFC), and does not itself sanction, underwrite, or disburse loans.`,
+          `${E} operates ${B} as a loan facilitation / DSA (Direct Selling Agent) platform. ${E} is not a lender, a bank, or a non-banking financial company (NBFC), and does not itself sanction, underwrite, or disburse loans. We connect you with partner Banks and NBFCs, who make the actual lending decision, set the loan terms, and disburse funds.`,
         ],
       },
       {
         heading: "What we do",
         body: [
-          `${B} helps you find and apply for a loan without visiting multiple banks or NBFCs yourself. You submit one application, we route it to the partner lender(s) suited to your requirement, and you work directly with whichever lender approves it through to disbursement.`,
+          `${B} helps you find and apply for a loan without visiting multiple banks or NBFCs yourself. You submit one application, we route it to the partner lender(s) best suited to your request, and you work directly with whichever lender approves it through to disbursement.`,
         ],
       },
       {
         heading: "Registered office",
         body: [
-          `${E}`,
-          `${COMPANY.address.line1}, ${COMPANY.address.line2}, ${COMPANY.address.line3}, ${COMPANY.address.city} ${COMPANY.address.pin}, ${COMPANY.address.state}, ${COMPANY.address.country}`,
+          `${COMPANY.address.line1}`,
+          `${COMPANY.address.line2}`,
+          `${COMPANY.address.line3}`,
+          `${COMPANY.address.city} – ${COMPANY.address.pin}`,
+          `${COMPANY.address.state}, ${COMPANY.address.country}`,
+        ],
+      },
+      {
+        heading: "Grievance officer",
+        body: [
+          COMPANY.contact.grievanceOfficer.name,
+          `Email: ${COMPANY.contact.grievanceOfficer.email}`,
+          `Phone: ${COMPANY.contact.grievanceOfficer.phone}`,
         ],
       },
       {
@@ -310,7 +361,10 @@ export const LEGAL: Record<string, LegalDoc> = {
       {
         heading: "Grievance officer",
         body: [
-          `Complaints relating to ${B} may be sent to ${COMPANY.contact.grievanceEmail}. Please include your registered phone number and a description of the issue.`,
+          COMPANY.contact.grievanceOfficer.name,
+          `Email: ${COMPANY.contact.grievanceOfficer.email}`,
+          `Phone: ${COMPANY.contact.grievanceOfficer.phone}`,
+          `Complaints relating to ${B} may be sent to the grievance officer above. Please include your registered phone number and a description of the issue.`,
         ],
       },
       {
@@ -334,7 +388,7 @@ export const LEGAL: Record<string, LegalDoc> = {
       {
         heading: "Contact",
         body: [
-          `${COMPANY.contact.grievanceEmail} · ${COMPANY.contact.phone} · ${COMPANY.contact.hours}`,
+          `${COMPANY.contact.grievanceOfficer.email} · ${COMPANY.contact.grievanceOfficer.phone}`,
         ],
       },
     ],

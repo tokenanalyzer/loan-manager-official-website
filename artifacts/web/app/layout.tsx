@@ -88,7 +88,8 @@ const jsonLd = {
     {
       "@type": "ContactPoint",
       contactType: "grievance redressal",
-      email: COMPANY.contact.grievanceEmail,
+      email: COMPANY.contact.grievanceOfficer.email,
+      telephone: COMPANY.contact.grievanceOfficer.phone,
       areaServed: "IN",
     },
   ],

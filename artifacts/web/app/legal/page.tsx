@@ -11,7 +11,7 @@ import { PageClose, CLOSE } from "@/components/ui/PageClose";
 export const metadata: Metadata = {
   title: "Legal",
   description:
-    "Privacy Policy, Terms & Conditions, Loan Facilitation Disclaimer, Data Deletion Policy, Company Information and Grievance Redressal.",
+    "Privacy Policy, Terms & Conditions, Loan Facilitation Disclaimer, Customer Consent, Data Deletion Policy, Company Information and Grievance Redressal.",
   alternates: { canonical: "/legal" },
 };
 
@@ -21,7 +21,7 @@ export default function LegalIndex() {
       <PageHeader
         index="LEGAL"
         label="Documents"
-        meta="Six documents"
+        meta="Seven documents"
         title="Everything, in full and in plain language."
         lede="These are the same documents that govern the Loan Manager app. Presentation differs; meaning does not."
         crumbs={[{ label: "Legal" }]}

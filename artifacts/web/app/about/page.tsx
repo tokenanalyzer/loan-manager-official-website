@@ -74,8 +74,10 @@ export default function AboutPage() {
             </div>
             <div>
               <span className="font-mono text-mono-label uppercase text-white/40">Grievance officer</span>
-              <p className="mt-4 text-body text-white/80 break-words">{COMPANY.contact.grievanceEmail}</p>
-              <p className="mt-2 text-caption text-white/55">Escalation path published in full.</p>
+              <p className="mt-4 text-body text-white/80">{COMPANY.contact.grievanceOfficer.name}</p>
+              <p className="mt-2 text-caption text-white/55 break-words">
+                {COMPANY.contact.grievanceOfficer.email} · {COMPANY.contact.grievanceOfficer.phone}
+              </p>
             </div>
           </Reveal>
         </div>

@@ -31,6 +31,12 @@ export const COMPANY = {
     phoneHref: "tel:+917304173640",
     whatsappHref: "https://wa.me/917304173640",
     hours: "Monday to Saturday, 10:00–19:00 IST",
+    grievanceOfficer: {
+      name: "Adil Hussain",
+      email: "grievance@loanmanagerapp.com",
+      phone: "+91 9967873413",
+      phoneHref: "tel:+919967873413",
+    },
   },
   legalEffective: "20 July 2026",
 } as const;
@@ -226,6 +232,7 @@ export const LEGAL_DOCS = [
   { title: "Privacy Policy", href: "/legal/privacy-policy" },
   { title: "Terms & Conditions", href: "/legal/terms" },
   { title: "Loan Facilitation Disclaimer", href: "/legal/disclaimer" },
+  { title: "Customer Consent", href: "/legal/customer-consent" },
   { title: "Data Deletion Policy", href: "/legal/data-deletion" },
   { title: "Company Information", href: "/legal/company-information" },
   { title: "Grievance Redressal", href: "/legal/grievance-redressal" },

@@ -140,7 +140,7 @@ const foot = src("components/sections/SiteFooter.tsx");
 
 const legalTpl = src("app/legal/[doc]/page.tsx");
 /EntityLine/.test(legalTpl) && /EntityPanel/.test(legalTpl)
-  ? ok("all six legal documents state ownership in header and footer")
+  ? ok("all legal documents state ownership in header and footer")
   : er("legal template lacks attribution");
 
 // The entity must never be paraphrased or abbreviated anywhere.
