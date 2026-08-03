@@ -10,6 +10,9 @@ import {
   PRODUCTS,
   RIGOUR,
   LEADERSHIP,
+  WHY_TRUST,
+  WHY_TRUST_INTRO,
+  TESTIMONIALS,
 } from "@/content/company";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -18,15 +21,18 @@ import { StatedLimit } from "@/components/ui/StatedLimit";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { ProcessTrack } from "@/components/ui/ProcessTrack";
 import { EstimatorPanel } from "@/components/ui/EstimatorPanel";
-import { PartnerGrid } from "@/components/ui/PartnerGrid";
 import { CredentialCard } from "@/components/ui/CredentialCard";
+import { TestimonialPanel } from "@/components/ui/TestimonialPanel";
+import { AppSection } from "@/components/ui/AppSection";
 import { ParallaxGlow } from "@/components/ui/ParallaxGlow";
 import { HeroLogoStage } from "@/components/ui/HeroLogoStage";
 
 export const metadata: Metadata = {
+  title: "Home Loan, Personal Loan & Business Loan Agent in Thane & Mumbai",
   description:
     `${COMPANY.brand} prepares your loan application to professional standard and submits it to a suitable ` +
-    `partner Bank or NBFC. Operated by ${COMPANY.legalName}. Not a bank. Not an NBFC. We do not lend.`,
+    `partner Bank or NBFC in Thane, Mumbai & Navi Mumbai. Not a bank. Not an NBFC. We do not lend.`,
+  alternates: { canonical: "/", languages: { "en-IN": "/", "hi-IN": "/hi" } },
 };
 
 const Shell = ({
@@ -89,8 +95,8 @@ export default function HomePage() {
                   application to the partner Bank or NBFC suited to your profile.
                 </p>
                 <div className="mt-11 flex flex-wrap gap-3">
-                  <Button href="/contact" size="lg" arrow>
-                    Talk to an advisor
+                  <Button href="/tools/eligibility" size="lg" arrow>
+                    Check your eligibility
                   </Button>
                   <Button href="/process" size="lg" variant="onDark">
                     See how it works
@@ -131,41 +137,11 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 02 · DECLARATION ══ Purpose: compliance-first, above any product */}
+      {/* ══ 02 · SERVICES ══ Purpose: route by intent */}
       <section className="section-y bg-canvas">
         <Shell>
           <Reveal>
-            <LedgerLine index="02" label="Declaration" meta="What we are" />
-            <h2 className="mt-12 text-h1 max-w-[20ch]">
-              We state our limits before we state our services.
-            </h2>
-            <p className="mt-6 text-body-lg text-slate-600 measure">
-              {IDENTITY.what}
-            </p>
-          </Reveal>
-
-          <RevealGroup className="mt-14 grid gap-5 md:grid-cols-3">
-            {DECLARATIONS.map((d) => (
-              <RevealItem key={d.title}>
-                <Card className="h-full p-8">
-                  <span
-                    aria-hidden
-                    className="block h-1 w-11 rounded-full grad-signal"
-                  />
-                  <h3 className="mt-6 text-h2">{d.title}</h3>
-                  <p className="mt-3 text-body text-slate-600">{d.body}</p>
-                </Card>
-              </RevealItem>
-            ))}
-          </RevealGroup>
-        </Shell>
-      </section>
-
-      {/* ══ 03 · SERVICES ══ Purpose: route by intent */}
-      <section className="section-y bg-surface">
-        <Shell>
-          <Reveal>
-            <LedgerLine index="03" label="Services" meta="Seven routes" />
+            <LedgerLine index="02" label="Services" meta="Seven routes" />
             <h2 className="mt-12 text-h1 max-w-[16ch]">
               What brings you here today?
             </h2>
@@ -206,11 +182,11 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 04 · PROCESS ══ Purpose: demonstrate the mechanism */}
-      <section className="section-y bg-canvas">
+      {/* ══ 03 · PROCESS ══ Purpose: demonstrate the mechanism */}
+      <section className="section-y bg-surface">
         <Shell>
           <Reveal>
-            <LedgerLine index="04" label="Process" meta="Four stages" />
+            <LedgerLine index="03" label="Process" meta="Four stages" />
             <h2 className="mt-12 text-h1 max-w-[18ch]">
               The whole process, before you commit to any of it.
             </h2>
@@ -221,6 +197,43 @@ export default function HomePage() {
           <Reveal>
             <StatedLimit className="mt-14 measure" lead={LIMITS.approvalLead}>{LIMITS.approval}</StatedLimit>
           </Reveal>
+        </Shell>
+      </section>
+
+      {/* ══ 04 · WHY TRUST ══ Purpose: the honest pre-launch credibility case */}
+      <section className="section-y bg-linen">
+        <Shell>
+          <Reveal>
+            <LedgerLine index="04" label="Why trust us" meta="Pre-launch, in the open" />
+            <h2 className="mt-12 text-h1 max-w-[20ch]">
+              Why trust a company this new?
+            </h2>
+            <p className="mt-6 text-body-lg text-slate-600 measure">{WHY_TRUST_INTRO}</p>
+          </Reveal>
+
+          <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {WHY_TRUST.map((w) => (
+              <RevealItem key={w.title}>
+                <Card className="h-full p-7">
+                  <h3 className="text-h3">{w.title}</h3>
+                  <p className="mt-3 text-body text-slate-600">{w.body}</p>
+                </Card>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+
+          {TESTIMONIALS.length > 0 && (
+            <Reveal>
+              <div className="mt-14">
+                <span className="font-mono text-mono-label uppercase text-slate-400">
+                  From early customers
+                </span>
+                <div className="mt-6">
+                  <TestimonialPanel />
+                </div>
+              </div>
+            </Reveal>
+          )}
         </Shell>
       </section>
 
@@ -240,7 +253,10 @@ export default function HomePage() {
             <p className="mt-6 text-body-lg text-white/70 measure">
               The standards a partner Bank or NBFC is entitled to expect from a
               distribution partner — and that a customer is entitled to expect
-              from anyone holding their documents.
+              from anyone holding their documents. Your application data and
+              documents are shared with the partner Bank or NBFC evaluating it,
+              solely so they can decide on your loan. We do not sell personal
+              information to third parties for their own marketing purposes.
             </p>
           </Reveal>
 
@@ -258,8 +274,8 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 06 · ESTIMATOR ══ Purpose: value with zero data taken */}
-      <section className="section-y bg-surface">
+      {/* ══ 05 · ESTIMATOR ══ Purpose: value with zero data taken */}
+      <section className="section-y bg-linen">
         <Shell>
           <Reveal>
             <LedgerLine index="06" label="Estimator" meta="Runs in your browser" />
@@ -273,34 +289,38 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 07 · PARTNERS ══ Purpose: institutional credibility, reserved */}
-      <section className="section-y bg-navy-900 text-white">
+      {/* ══ 06 · DECLARATION ══ Purpose: limits, stated beside the payment conversation */}
+      <section className="section-y bg-canvas">
         <Shell>
           <Reveal>
-            <LedgerLine
-              index="07"
-              label="Partners"
-              meta="Banks & NBFCs"
-              tone="dark"
-            />
+            <LedgerLine index="07" label="Declaration" meta="What we are" />
             <h2 className="mt-12 text-h1 max-w-[20ch]">
-              Your application goes to the institution suited to your profile.
+              We state our limits before we state our services.
             </h2>
-            <p className="mt-6 text-body-lg text-white/70 measure">
-              Your application data and documents are shared with the partner
-              Bank or NBFC evaluating it, solely so they can decide on your
-              loan. We do not sell personal information to third parties for
-              their own marketing purposes.
+            <p className="mt-6 text-body-lg text-slate-600 measure">
+              {IDENTITY.what}
             </p>
-            <div className="mt-14">
-              <PartnerGrid />
-            </div>
           </Reveal>
+
+          <RevealGroup className="mt-14 grid gap-5 md:grid-cols-3">
+            {DECLARATIONS.map((d) => (
+              <RevealItem key={d.title}>
+                <Card className="h-full p-8">
+                  <span
+                    aria-hidden
+                    className="block h-1 w-11 rounded-full grad-signal"
+                  />
+                  <h3 className="mt-6 text-h2">{d.title}</h3>
+                  <p className="mt-3 text-body text-slate-600">{d.body}</p>
+                </Card>
+              </RevealItem>
+            ))}
+          </RevealGroup>
         </Shell>
       </section>
 
-      {/* ══ 08 · TRANSPARENCY ══ Purpose: answer the hostile question first */}
-      <section className="section-y bg-linen">
+      {/* ══ 07 · TRANSPARENCY ══ Purpose: answer the hostile question first */}
+      <section className="section-y bg-surface">
         <Shell>
           <Reveal>
             <LedgerLine index="08" label="Transparency" meta="How we are paid" />
@@ -318,9 +338,12 @@ export default function HomePage() {
                   me where it pays you most? The answer belongs on the front of
                   the building, not buried in a policy page.
                 </p>
-                <div className="mt-10">
+                <div className="mt-10 flex flex-wrap gap-3">
                   <Button href="/about/how-we-are-paid" variant="secondary" arrow>
                     Read the full disclosure
+                  </Button>
+                  <Button href="/services/personal-loan#reward" variant="secondary">
+                    Personal Loan reward
                   </Button>
                 </div>
               </Reveal>
@@ -334,7 +357,7 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 09 · LEADERSHIP ══ Purpose: named accountability */}
+      {/* ══ 08 · LEADERSHIP ══ Purpose: named accountability */}
       <section className="section-y bg-canvas">
         <Shell>
           <Reveal>
@@ -353,11 +376,26 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 10 · CONTACT ══ Purpose: convert */}
+      {/* ══ 10 · APP ══ Purpose: the product, not just the service */}
       <section className="section-y grad-depth text-white">
         <Shell>
           <Reveal>
-            <LedgerLine index="10" label="Contact" meta="Get in touch" tone="dark" />
+            <LedgerLine index="10" label="The app" meta="Coming to Android" tone="dark" />
+            <h2 className="mt-12 text-h1 max-w-[19ch]">
+              Track your application from your phone.
+            </h2>
+          </Reveal>
+          <div className="mt-14">
+            <AppSection />
+          </div>
+        </Shell>
+      </section>
+
+      {/* ══ 11 · CONTACT ══ Purpose: convert */}
+      <section className="section-y grad-depth text-white">
+        <Shell>
+          <Reveal>
+            <LedgerLine index="11" label="Contact" meta="Get in touch" tone="dark" />
             <h2 className="mt-12 text-h1 max-w-[19ch]">
               Ask one question. You will get an answer, not a pitch.
             </h2>

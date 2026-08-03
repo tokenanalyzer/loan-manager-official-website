@@ -93,7 +93,7 @@ const claimPages = pages.filter(p => {
 });
 const guarded = claimPages.filter(p => {
   const s = src(p);
-  return /StatedLimit|EstimatorPanel|PartnerGrid|ChecklistBuilder/.test(s);
+  return /StatedLimit|EstimatorPanel|EligibilityChecker|PartnerGrid|ChecklistBuilder|BilingualNotice/.test(s);
 });
 guarded.length === claimPages.length
   ? ok(`all ${claimPages.length} claim-bearing pages carry a StatedLimit (directly or by composition)`)

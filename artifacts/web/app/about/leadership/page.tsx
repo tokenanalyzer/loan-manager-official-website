@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LEADERSHIP } from "@/content/company";
+import { LEADERSHIP, COMPANY } from "@/content/company";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { CredentialCard } from "@/components/ui/CredentialCard";
@@ -14,9 +14,25 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/leadership" },
 };
 
+const peopleLd = LEADERSHIP.map((p) => ({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: p.name,
+  jobTitle: p.role,
+  description: p.accountableFor,
+  worksFor: { "@type": "Organization", name: COMPANY.brand },
+}));
+
 export default function LeadershipPage() {
   return (
     <>
+      {peopleLd.map((ld) => (
+        <script
+          key={ld.name}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
+        />
+      ))}
       <PageHeader
         index="01"
         label="Leadership"

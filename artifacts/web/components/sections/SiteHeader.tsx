@@ -2,10 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
-import { COMPANY } from "@/content/company";
+import { COMPANY, PLAY_STORE_URL } from "@/content/company";
+
+/** English <-> Hindi equivalents for the pages that have a Hindi version. */
+const HI_EQUIVALENT: Record<string, string> = {
+  "/": "/hi",
+  "/process": "/hi/process",
+  "/services/personal-loan": "/hi/services/personal-loan",
+  "/services/business-loan": "/hi/services/business-loan",
+};
+const EN_EQUIVALENT: Record<string, string> = Object.fromEntries(
+  Object.entries(HI_EQUIVALENT).map(([en, hi]) => [hi, en])
+);
 
 const NAV = [
   { label: "Services", href: "/services" },
@@ -29,6 +41,17 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+  const isHindi = pathname?.startsWith("/hi") ?? false;
+  const langHref = isHindi ? (EN_EQUIVALENT[pathname!] ?? "/") : (HI_EQUIVALENT[pathname ?? "/"] ?? "/hi");
+
+  const setLangPreference = (lang: "en" | "hi") => {
+    try {
+      window.localStorage.setItem("lm-lang", lang);
+    } catch {
+      // localStorage unavailable (private mode etc.) — the toggle still works, just isn't remembered.
+    }
+  };
 
   /**
    * rAF-throttled. A raw scroll handler writing className on every event
@@ -158,6 +181,20 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden sm:flex items-center gap-2.5">
+          <Link
+            href={langHref}
+            onClick={() => setLangPreference(isHindi ? "en" : "hi")}
+            className="rounded-md border border-white/25 px-3.5 py-3 text-[0.8125rem] font-semibold text-white/85
+              transition-colors hover:text-white hover:border-white/45"
+            lang={isHindi ? "en" : "hi"}
+          >
+            {isHindi ? "EN" : "हिं"}
+          </Link>
+          {PLAY_STORE_URL && (
+            <Button variant="onDark" size="sm" href={PLAY_STORE_URL}>
+              Get the app
+            </Button>
+          )}
           <Button variant="onDark" size="sm" href={COMPANY.contact.whatsappHref}>
             WhatsApp
           </Button>
@@ -209,6 +246,16 @@ export function SiteHeader() {
             <Button href="/contact" arrow>Talk to an advisor</Button>
             <Button variant="onDark" href={COMPANY.contact.whatsappHref}>WhatsApp</Button>
             <Button variant="onDark" href={COMPANY.contact.phoneHref}>{COMPANY.contact.phone}</Button>
+            <Button
+              variant="onDark"
+              href={langHref}
+              onClick={() => {
+                setLangPreference(isHindi ? "en" : "hi");
+                setOpen(false);
+              }}
+            >
+              {isHindi ? "English में देखें" : "हिंदी में देखें"}
+            </Button>
           </div>
         </nav>
       )}

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "How it works",
   description:
     "The full Loan Manager process: understand, prepare, submit, support. Real durations, and a clear statement of what we do not decide.",
-  alternates: { canonical: "/process" },
+  alternates: { canonical: "/process", languages: { "en-IN": "/process", "hi-IN": "/hi/process" } },
 };
 
 const PROMISES = [

@@ -28,3 +28,17 @@ export function emi(principal: number, annualRate: number, years: number): numbe
   const f = Math.pow(1 + r, n);
   return (principal * r * f) / (f - 1);
 }
+
+/** Inverse of emi() — the principal a given monthly instalment capacity supports. */
+export function maxPrincipalFromEmi(
+  emiCapacity: number,
+  annualRate: number,
+  years: number
+): number {
+  if (emiCapacity <= 0) return 0;
+  const r = annualRate / 12 / 100;
+  const n = years * 12;
+  if (r === 0) return emiCapacity * n;
+  const f = Math.pow(1 + r, n);
+  return (emiCapacity * (f - 1)) / (r * f);
+}

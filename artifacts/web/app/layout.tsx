@@ -136,6 +136,36 @@ const websiteJsonLd = {
   inLanguage: "en-IN",
 };
 
+/**
+ * LocalBusiness — deliberately separate from Organization+ProfessionalService
+ * above, and deliberately NOT FinancialService or BankOrCreditUnion (those
+ * imply lending, which this business explicitly is not). Carries the local-
+ * SEO fields — NAP and areaServed — a plain Organization type doesn't.
+ * No `geo` field: we do not have verified coordinates to publish, and
+ * approximate ones would be a fabricated fact.
+ */
+const localBusinessJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: COMPANY.brand,
+  image: `${SITE}/brand/logo.png`,
+  url: SITE,
+  telephone: COMPANY.contact.phone,
+  email: COMPANY.contact.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: `${COMPANY.address.line1}, ${COMPANY.address.line2}, ${COMPANY.address.line3}`,
+    addressLocality: COMPANY.address.city,
+    postalCode: COMPANY.address.pin,
+    addressRegion: COMPANY.address.state,
+    addressCountry: "IN",
+  },
+  areaServed: ["Thane", "Mumbai", "Navi Mumbai"].map((name) => ({
+    "@type": "City",
+    name,
+  })),
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -160,6 +190,10 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
         />
         <Analytics />
       </body>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PRODUCT_DETAIL } from "@/content/products";
-import { PRODUCTS, LIMITS, COMPANY, type ProductSlug } from "@/content/company";
+import { PRODUCTS, LIMITS, COMPANY, PERSONAL_LOAN_REWARD, type ProductSlug } from "@/content/company";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section, Shell } from "@/components/ui/Section";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Accordion } from "@/components/ui/Accordion";
 import { ProcessTrack } from "@/components/ui/ProcessTrack";
+import { AreasWeServe } from "@/components/ui/AreasWeServe";
 import { PageClose, CLOSE } from "@/components/ui/PageClose";
 
 export function generateStaticParams() {
@@ -25,10 +26,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const d = PRODUCT_DETAIL[slug as ProductSlug];
   if (!d) return {};
+  const hiSlug = slug === "personal-loan" || slug === "business-loan" ? slug : null;
   return {
     title: d.seo.title,
     description: d.seo.description,
-    alternates: { canonical: `/services/${d.slug}` },
+    alternates: {
+      canonical: `/services/${d.slug}`,
+      ...(hiSlug && { languages: { "en-IN": `/services/${d.slug}`, "hi-IN": `/hi/services/${hiSlug}` } }),
+    },
     openGraph: { title: `${d.seo.title} — ${COMPANY.brand}`, description: d.seo.description },
   };
 }
@@ -66,7 +71,10 @@ export default async function ProductPage({
         crumbs={[{ label: "Services", href: "/services" }, { label: d.name }]}
       >
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button href="/contact" size="lg" arrow>
+          <Button href="/tools/eligibility" size="lg" arrow>
+            Check your eligibility
+          </Button>
+          <Button href="/contact" size="lg" variant="onDark">
             Talk to an advisor
           </Button>
           <Button href="/process/documents" size="lg" variant="onDark">
@@ -123,6 +131,46 @@ export default async function ProductPage({
           </Reveal>
         </div>
       </Section>
+
+      {/* Personal Loan reward — active, product-specific, never framed as coming from the lender */}
+      {d.slug === "personal-loan" && PERSONAL_LOAN_REWARD.active && (
+        <section id="reward" className="section-y bg-linen">
+          <Shell>
+            <Reveal>
+              <span className="font-mono text-mono-label uppercase text-blue-600">
+                A reward, paid by us
+              </span>
+              <h2 className="mt-4 text-h1 max-w-[20ch]">{PERSONAL_LOAN_REWARD.headline}</h2>
+              <p className="mt-6 text-body-lg text-slate-600 measure">
+                {PERSONAL_LOAN_REWARD.summary}
+              </p>
+            </Reveal>
+            <Reveal>
+              <Card className="mt-10 p-8">
+                <span className="font-mono text-mono-label uppercase text-slate-400">
+                  Terms
+                </span>
+                <ul className="mt-5 space-y-3">
+                  {PERSONAL_LOAN_REWARD.terms.map((t) => (
+                    <li key={t} className="flex gap-3 text-body text-slate-600">
+                      <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-blue-500" />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-7">
+                  <Link
+                    href="/legal/terms#personal-loan-reward"
+                    className="link-draw font-mono text-mono-label uppercase text-blue-600"
+                  >
+                    Full Terms & Conditions
+                  </Link>
+                </div>
+              </Card>
+            </Reveal>
+          </Shell>
+        </section>
+      )}
 
       {/* What LENDERS assess — never framed as our assessment */}
       <Section
@@ -199,6 +247,9 @@ export default async function ProductPage({
             <Button href="/process/documents" variant="secondary" arrow>
               Full document checklist
             </Button>
+          </div>
+          <div className="mt-12">
+            <AreasWeServe productSlug={d.slug} />
           </div>
         </Reveal>
       </Section>

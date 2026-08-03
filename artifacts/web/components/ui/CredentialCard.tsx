@@ -160,6 +160,9 @@ export function CredentialCard({
           </span>
           {person.accountableFor}
         </p>
+        {person.experience && (
+          <p className="mt-4 text-caption font-medium text-ink">{person.experience}</p>
+        )}
       </div>
     </article>
   );
