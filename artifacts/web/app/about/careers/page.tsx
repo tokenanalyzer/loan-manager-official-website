@@ -33,7 +33,7 @@ export default function CareersPage() {
         crumbs={[{ label: "About", href: "/about" }, { label: "Careers" }]}
       />
 
-      <Section ground="canvas" index="02" label="How we work" title="What you would be joining." className="defer-paint">
+      <Section ground="canvas" index="02" label="How we work" title="What you would be joining.">
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {HOW.map((h, i) => (
             <RevealItem key={h.t}>
@@ -50,7 +50,7 @@ export default function CareersPage() {
       </Section>
 
       {/* Designed empty state — no invented roles */}
-      <Section ground="surface" index="03" label="Open roles" meta="Current" title="No positions are listed at present." className="defer-paint">
+      <Section ground="surface" index="03" label="Open roles" meta="Current" title="No positions are listed at present.">
         <Reveal>
           <div className="mt-10 rounded-lg border border-dashed border-line p-10 text-center max-w-[720px]">
             <p className="font-mono text-mono-label uppercase text-slate-400">

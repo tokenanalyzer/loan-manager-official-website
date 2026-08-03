@@ -27,7 +27,7 @@ export default function AboutPage() {
         crumbs={[{ label: "About" }]}
       />
 
-      <Section ground="canvas" index="02" label="Declaration" meta="Stated first" title="We state our limits before our services." className="defer-paint">
+      <Section ground="canvas" index="02" label="Declaration" meta="Stated first" title="We state our limits before our services.">
         <RevealGroup className="mt-14 grid gap-5 md:grid-cols-3">
           {DECLARATIONS.map((d) => (
             <RevealItem key={d.title}>
@@ -44,7 +44,7 @@ export default function AboutPage() {
         </Reveal>
       </Section>
 
-      <Section ground="surface" index="03" label="Values" meta="How we operate" title="Four commitments, stated as behaviour." className="defer-paint">
+      <Section ground="surface" index="03" label="Values" meta="How we operate" title="Four commitments, stated as behaviour.">
         <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2">
           {VALUES.map((v, i) => (
             <RevealItem key={v.name}>
@@ -63,7 +63,7 @@ export default function AboutPage() {
         </RevealGroup>
       </Section>
 
-      <Section ground="depth" index="04" label="Entity" meta="On the record" title="The company behind the brand." className="defer-paint">
+      <Section ground="depth" index="04" label="Entity" meta="On the record" title="The company behind the brand.">
         <div className="mt-12 grid gap-10 md:grid-cols-3">
           <Reveal>
             <div>

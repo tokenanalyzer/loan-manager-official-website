@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { COMPANY, LIMITS } from "@/content/company";
+import { COMPANY, PARTNERS } from "@/content/company";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { PartnerGrid } from "@/components/ui/PartnerGrid";
@@ -40,7 +40,7 @@ export default function PartnersPage() {
         </div>
       </PageHeader>
 
-      <Section ground="canvas" index="02" label="Proposition" meta="What we bring" title="What a partnership with us looks like." className="defer-paint">
+      <Section ground="canvas" index="02" label="Proposition" meta="What we bring" title="What a partnership with us looks like.">
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {OFFER.map((o, i) => (
             <RevealItem key={o.t}>
@@ -56,18 +56,19 @@ export default function PartnersPage() {
         </RevealGroup>
       </Section>
 
-      <Section
-        ground="navy"
-        index="03"
-        label="Current partners"
-        meta="Reserved"
-        title="Institutions we work with."
-        lede={LIMITS.partners} className="defer-paint"
-      >
-        <Reveal><div className="mt-14"><PartnerGrid /></div></Reveal>
-      </Section>
+      {PARTNERS.length > 0 && (
+        <Section
+          ground="navy"
+          index="03"
+          label="Current partners"
+          meta="Institutions"
+          title="Institutions we work with."
+        >
+          <Reveal><div className="mt-14"><PartnerGrid /></div></Reveal>
+        </Section>
+      )}
 
-      <Section ground="surface" index="04" label="Compliance" meta="Our posture" title="How we represent your products." className="defer-paint">
+      <Section ground="surface" index={PARTNERS.length > 0 ? "04" : "03"} label="Compliance" meta="Our posture" title="How we represent your products.">
         <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <div className="space-y-5 text-body text-slate-600">

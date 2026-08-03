@@ -40,6 +40,7 @@ export default async function LegalDocPage({
   if (!d) notFound();
 
   const others = LEGAL_SLUGS.filter((s) => s !== d.slug).map((s) => LEGAL[s]!);
+  const headingId = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
   return (
     <>
@@ -88,10 +89,10 @@ export default async function LegalDocPage({
                 Contents
               </p>
               <ol className="mt-5 space-y-1 border-l border-line">
-                {d.sections.map((s, i) => (
+                {d.sections.map((s) => (
                   <li key={s.heading}>
                     <a
-                      href={`#s${i + 1}`}
+                      href={`#${headingId(s.heading)}`}
                       className="block border-l-2 border-transparent -ml-px py-2 pl-4 text-caption
                         text-slate-600 transition-colors duration-200
                         hover:border-blue-500 hover:text-ink"
@@ -105,8 +106,8 @@ export default async function LegalDocPage({
 
             {/* The document. Legal text is never small text. */}
             <article className="measure">
-              {d.sections.map((s, i) => (
-                <section key={s.heading} id={`s${i + 1}`} className="scroll-mt-32">
+              {d.sections.map((s) => (
+                <section key={s.heading} id={headingId(s.heading)} className="scroll-mt-32">
                   <h2 className="text-h2 mt-14 first:mt-0 mb-4">{s.heading}</h2>
                   {s.body.map((p, j) => (
                     <p key={j} className="mb-5 text-body text-slate-600">

@@ -103,11 +103,19 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
         q: "Can I apply if I am self-employed?",
         a: "Yes. Non-salaried income is assessed differently, which is exactly why preparation matters. We organise ITR, banking and business documentation so the file is read the way it should be.",
       },
+      {
+        q: "What credit score do lenders typically look for?",
+        a: "Most lenders prefer a higher score, though every institution sets its own threshold and reads the complete file, not the score alone. A lower score does not automatically rule you out — it changes which lender may suit your profile.",
+      },
+      {
+        q: "What happens if one lender rejects my application?",
+        a: "A single rejection does not end the process. We review the reason, address what caused it where possible, and identify a different institution suited to the corrected file rather than resubmitting it unchanged.",
+      },
     ],
     seo: {
-      title: "Home Loan",
+      title: "Home Loan in Thane & Mumbai — Eligibility & Documents",
       description:
-        "Home loan facilitation by Loan Manager. We prepare your application and submit it to a suitable partner Bank or NBFC. Approval, rate and tenure are decided by the lender.",
+        "Home loan facilitation in Thane, Mumbai & Navi Mumbai. Check eligibility, see the documents required, and apply — we prepare your file for the right lender. Not a bank. Not an NBFC.",
     },
   },
 
@@ -189,11 +197,23 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
         q: "My income is not salaried. Is that a problem?",
         a: "No. It means the file needs to be prepared properly — ITR, computation and banking presented so they reconcile. That preparation is the service.",
       },
+      {
+        q: "Can I get a loan against an inherited or ancestral property?",
+        a: "Sometimes, provided the title is clear and every legal heir with a claim is party to the application. Disputed or partially settled inheritance is one of the more common reasons a LAP file stalls.",
+      },
+      {
+        q: "What is the maximum tenure available?",
+        a: "Tenure is set by the lending institution, generally longer than an unsecured loan because the property secures it. The exact maximum depends on the lender, the property and your age.",
+      },
+      {
+        q: "Does the loan purpose need to be specified?",
+        a: "Most lenders ask for a stated, permissible purpose. It does not need to be property-related, but it does need to be declared and consistent with the rest of the file.",
+      },
     ],
     seo: {
-      title: "Loan Against Property",
+      title: "Loan Against Property in Thane & Mumbai — LAP Facilitation",
       description:
-        "Loan Against Property facilitation by Loan Manager. Professional file preparation for self-employed and business borrowers. The lender decides approval and terms.",
+        "Loan Against Property facilitation in Thane, Mumbai & Navi Mumbai for self-employed and business borrowers. Eligibility, documents and the LAP process explained plainly.",
     },
   },
 
@@ -230,11 +250,15 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
     faqs: [
       { q: "Is collateral required?", a: "That depends on the amount, the product and the lending institution. Both secured and unsecured structures exist; the lender determines what it requires." },
       { q: "How quickly can funds be arranged?", a: "We can prepare and submit a complete file quickly. The lender's assessment and disbursement timeline is set by the lender, and we will not promise a date we do not control." },
+      { q: "Can a new business apply?", a: "Most lenders expect at least a year of continuous, documented trading. A business younger than that is unlikely to be considered, regardless of how the file is prepared." },
+      { q: "Are startups eligible?", a: "Standard business loan facilitation assumes an operating history with banking and tax filings to assess. Pre-revenue startups are evaluated very differently, and we will say so plainly if that is your situation." },
+      { q: "What loan amount can a small business expect?", a: "The lending institution sets this from banking turnover, declared income and existing obligations. We do not estimate or promise an amount before a lender has reviewed the file." },
+      { q: "Do proprietorship firms qualify, or only companies?", a: "Proprietorships, partnerships and companies are all considered by different lenders on different terms. The entity structure affects which documents are required, not whether you can apply." },
     ],
     seo: {
-      title: "Business Loan",
+      title: "Business Loan in Thane & Mumbai — Working Capital & Expansion",
       description:
-        "Business loan facilitation by Loan Manager. We prepare and submit your application to a suitable partner Bank or NBFC. The lender decides approval and terms.",
+        "Business loan facilitation in Thane, Mumbai & Navi Mumbai for working capital and expansion. We prepare and submit your file — the lender decides approval and terms.",
     },
   },
 
@@ -271,11 +295,15 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
     faqs: [
       { q: "What interest rate will I get?", a: "The lending institution sets the rate. We do not set, negotiate or promise a rate, and we would be misleading you if we quoted one." },
       { q: "Will applying affect my credit report?", a: "A formal application creates an enquiry on your report. That is one reason we prefer to prepare once and submit once, rather than apply widely." },
+      { q: "Do you charge me a fee for a personal loan?", a: "There is no mandatory facilitation fee charged to customers. On a Personal Loan specifically, we also pay you a reward of up to 1% of the disbursed amount, from our own payout, once the loan is disbursed." },
+      { q: "What is the maximum personal loan amount available?", a: "That is set by the lending institution based on your income, existing obligations and credit conduct. We do not estimate or promise a figure ahead of the lender's own assessment." },
+      { q: "How is a personal loan different from a loan against property?", a: "A personal loan is unsecured, so approval rests almost entirely on income and credit conduct. Loan Against Property is secured, generally allows a larger amount and longer tenure, but takes longer to process." },
+      { q: "Can I prepay or foreclose a personal loan early?", a: "Most lenders allow prepayment, sometimes with a charge depending on the loan's terms and whether the rate is fixed or floating. The exact terms are set by the lender in your loan agreement." },
     ],
     seo: {
-      title: "Personal Loan",
+      title: "Personal Loan in Thane & Mumbai — Apply & Check Eligibility",
       description:
-        "Personal loan facilitation by Loan Manager. Honest assessment of what lenders look for, and a properly prepared application. The lender decides approval and terms.",
+        "Personal loan facilitation in Thane, Mumbai & Navi Mumbai, with a reward paid to you on disbursement. Check your eligibility in 2 minutes, entirely in your browser.",
     },
   },
 
@@ -313,11 +341,15 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
     faqs: [
       { q: "Is a co-applicant always required?", a: "Almost always. Most lending institutions assess education loans primarily on the co-applicant's income and credit conduct." },
       { q: "Can living expenses be included?", a: "Many institutions include living costs within the sanctioned amount. What is included is the lender's decision." },
+      { q: "Is collateral required for an education loan?", a: "Beyond a threshold set by the lender, most institutions require collateral — typically property. Below that threshold, many loans are unsecured against the co-applicant's income alone." },
+      { q: "Can I apply before receiving an admission offer?", a: "Most lenders will not process an application without confirmed admission or a formal offer letter. Preparing supporting documents in advance is useful, but submission generally waits for the offer." },
+      { q: "Does a lower academic score affect eligibility?", a: "It can, particularly for study abroad, since some lenders weigh entrance or language test scores. The institution's recognition and the co-applicant's income typically weigh more heavily than a borderline academic score." },
+      { q: "What loan amount can be sanctioned for study abroad?", a: "That depends on the course, the institution, the co-applicant's income and, above a threshold, on collateral. The lending institution sets the amount; we do not estimate it in advance." },
     ],
     seo: {
-      title: "Education Loan",
+      title: "Education Loan in Thane & Mumbai — India & Study Abroad",
       description:
-        "Education loan facilitation by Loan Manager for study in India and abroad. We prepare the student and co-applicant file. The lender decides approval and terms.",
+        "Education loan facilitation in Thane, Mumbai & Navi Mumbai for study in India or abroad. We prepare the student and co-applicant file for the right lender.",
     },
   },
 
@@ -354,11 +386,15 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
     faqs: [
       { q: "Are used vehicles financed?", a: "Many partner institutions finance used vehicles, subject to age and valuation. Terms differ meaningfully from new-vehicle finance." },
       { q: "How much down payment is needed?", a: "That is set by the lending institution and varies with the vehicle and your profile." },
+      { q: "What is the maximum tenure for a vehicle loan?", a: "Tenure is set by the lending institution and is generally shorter for used vehicles than new ones, since it is linked to the vehicle's age at the end of the loan." },
+      { q: "Can a self-employed applicant get a vehicle loan?", a: "Yes. Self-employed applicants are assessed on ITR, business banking and, where applicable, business registration, rather than salary slips." },
+      { q: "Is a co-applicant needed for a vehicle loan?", a: "Not usually, though adding one with documented income can strengthen a file where the primary applicant's income is modest relative to the vehicle's cost." },
+      { q: "What happens if the vehicle valuation is lower than the invoice?", a: "The lender funds a proportion of whichever figure it assesses as lower — its own valuation or the invoice. Any shortfall is met by the applicant as a larger down payment." },
     ],
     seo: {
-      title: "Vehicle Loan",
+      title: "Vehicle Loan in Thane & Mumbai — New & Used Vehicles",
       description:
-        "Vehicle loan facilitation by Loan Manager for new and used vehicles. We prepare and submit your application. The lender decides approval and terms.",
+        "Vehicle loan facilitation in Thane, Mumbai & Navi Mumbai for new and used vehicle purchase. Eligibility and documents explained plainly, before you apply.",
     },
   },
 
@@ -398,11 +434,19 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
         a: "Sometimes not. The break-even depends on the remaining tenure, the rate difference and the switching costs. If the arithmetic does not favour you, we will say so." },
       { q: "Should I ask my current lender first?",
         a: "Yes, always. Many lenders will reduce a rate on request. It costs nothing to ask and it may make the transfer unnecessary." },
+      { q: "Can I transfer a loan that is still within its lock-in period?",
+        a: "Some lenders impose a minimum period before a loan qualifies for transfer, and terms vary by lender and loan type. This is worth checking before any switching costs are incurred." },
+      { q: "Does a balance transfer affect my credit score?",
+        a: "A new application creates an enquiry, similar to any fresh loan application. Closing the old loan on schedule and maintaining the new one on time is what matters most for your score over time." },
+      { q: "Can I transfer a Personal Loan, not just a home loan?",
+        a: "Yes. Balance transfer facilitation applies across secured and unsecured products, though the arithmetic and lender appetite differ by product." },
+      { q: "Is a fresh valuation always required for a secured transfer?",
+        a: "Generally yes. The new lender values the property independently rather than relying on the original lender's figure, since the sanction is based on its own assessment." },
     ],
     seo: {
-      title: "Balance Transfer",
+      title: "Loan Balance Transfer in Thane & Mumbai — Switch & Save",
       description:
-        "Loan balance transfer facilitation by Loan Manager, including the true cost of switching and the break-even calculation. The lender decides approval and terms.",
+        "Balance transfer facilitation in Thane, Mumbai & Navi Mumbai, including the true cost of switching and the break-even calculation most people skip.",
     },
   },
 };

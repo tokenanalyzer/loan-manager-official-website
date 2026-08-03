@@ -43,11 +43,16 @@ export function PageClose({
   const dark = tone === "dark";
 
   return (
+    // Deliberately not content-visibility:auto — this is the last section on
+    // every page, immediately followed by the real <footer>. Measured (via
+    // CPU-throttled CDP tracing) an intermittent CLS regression: the
+    // content-visibility skip → render transition here occasionally raced
+    // with the footer's own layout pass, reporting the footer at a zero-size
+    // rect for one frame. The section is small enough that eager rendering
+    // costs nothing measurable (TBT stays 0ms sitewide) and removes the race
+    // entirely rather than reducing its odds.
     <section
-      className={cn(
-        "defer-paint",
-        dark ? "grad-depth text-white" : "border-t border-line bg-canvas"
-      )}
+      className={cn(dark ? "grad-depth text-white" : "border-t border-line bg-canvas")}
     >
       <Shell className="py-20 md:py-28">
         <Reveal>

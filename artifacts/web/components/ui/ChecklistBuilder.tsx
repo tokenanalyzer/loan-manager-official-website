@@ -135,9 +135,12 @@ export function ChecklistBuilder() {
         >
           {groups.map((g) => (
             <section key={g.group} className="p-6 sm:p-8">
-              <h3 className="font-mono text-mono-label uppercase text-blue-600">
+              {/* h2, not h3 — the page h1 has no intervening h2 above this
+                  component, and the explicit classes already fully control
+                  the type size, so the tag change carries no visual effect. */}
+              <h2 className="font-mono text-mono-label uppercase text-blue-600">
                 {g.group}
-              </h3>
+              </h2>
               <ul className="mt-5 space-y-1">
                 {g.items.map((item) => {
                   const key = `${g.group}:${item}`;

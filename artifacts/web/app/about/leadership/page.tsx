@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LEADERSHIP } from "@/content/company";
+import { LEADERSHIP, COMPANY } from "@/content/company";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { CredentialCard } from "@/components/ui/CredentialCard";
@@ -14,9 +14,25 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/leadership" },
 };
 
+const peopleLd = LEADERSHIP.map((p) => ({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: p.name,
+  jobTitle: p.role,
+  description: p.accountableFor,
+  worksFor: { "@type": "Organization", name: COMPANY.brand },
+}));
+
 export default function LeadershipPage() {
   return (
     <>
+      {peopleLd.map((ld) => (
+        <script
+          key={ld.name}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
+        />
+      ))}
       <PageHeader
         index="01"
         label="Leadership"
@@ -25,7 +41,12 @@ export default function LeadershipPage() {
         lede="A facilitation company is only as good as the people answerable for it. These are ours, and what each of them owns."
         crumbs={[{ label: "About", href: "/about" }, { label: "Leadership" }]}
       />
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
+        {/* The page h1 already reads "Named people, with defined responsibilities.";
+            this sr-only h2 keeps the heading tree unbroken (h1 → h2 → h3 on each
+            card) for assistive tech and Lighthouse's heading-order audit, without
+            adding a second visible headline. */}
+        <h2 className="sr-only">Leadership</h2>
         <RevealGroup className="grid gap-6 sm:grid-cols-2 max-w-[820px]">
           {LEADERSHIP.map((p) => (
             <RevealItem key={p.role}><CredentialCard person={p} /></RevealItem>

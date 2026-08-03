@@ -26,7 +26,7 @@ export default function InsightsPage() {
         lede="Nothing here is gated. If you read all of it and then arrange your loan directly with a bank, that is a good outcome."
         crumbs={[{ label: "Insights" }]}
       />
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
         <RevealGroup className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {INSIGHTS.map((a) => (
             <RevealItem key={a.slug}>

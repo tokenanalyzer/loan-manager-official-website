@@ -231,6 +231,44 @@ export const RIGOUR = [
   },
 ] as const;
 
+/**
+ * Section — "Why trust a new company". Pre-launch: no disbursed files under
+ * this brand, no customer numbers, no testimonials to point to yet. This is
+ * the honest alternative — what a customer can verify about the company
+ * today, drawing only on facts already published elsewhere on the site.
+ * Never add a claim here that isn't independently verifiable on this site.
+ */
+export const WHY_TRUST_INTRO =
+  "Loan Manager is a new company. The person running it is not — see Leadership. " +
+  "We do not have years of customers to point to yet, so here is what you can verify about us today instead.";
+
+export const WHY_TRUST = [
+  {
+    title: "A registered company, not an informal setup",
+    body: `${COMPANY.legalName} is a registered private limited company, with its registered office address published in our footer and on every legal document.`,
+  },
+  {
+    title: "Named, contactable people",
+    body: "Every person accountable for this company is named on our Leadership page, along with what each one is responsible for.",
+  },
+  {
+    title: "A published grievance route",
+    body: "Every complaint has a stated escalation path, with a named grievance officer, published in full.",
+  },
+  {
+    title: "Your data stays in India",
+    body: "Customer data and documents are stored on access-controlled infrastructure in India, with every access written to an audit trail.",
+  },
+  {
+    title: "How we are paid, published openly",
+    body: LIMITS.compensation,
+  },
+  {
+    title: "No fee charged to you",
+    body: LIMITS.noCustomerFee,
+  },
+] as const;
+
 export const LEGAL_DOCS = [
   { title: "Privacy Policy", href: "/legal/privacy-policy" },
   { title: "Terms & Conditions", href: "/legal/terms" },
@@ -250,6 +288,8 @@ export interface Leader {
   role: string;
   accountableFor: string;
   photo: string | null;
+  /** Single factual experience line. Never invented, never rounded upward. */
+  experience: string | null;
 }
 
 export const LEADERSHIP: Leader[] = [
@@ -259,6 +299,7 @@ export const LEADERSHIP: Leader[] = [
     accountableFor:
       "Lender relationships, facilitation standards and the conduct of the firm.",
     photo: "/team/founder-farooque-sheikh-v2.jpg",
+    experience: "10 years in loan facilitation",
   },
   {
     name: "Adil Husain",
@@ -266,5 +307,75 @@ export const LEADERSHIP: Leader[] = [
     accountableFor:
       "The customer app, employee tools, CRM, and the security of customer data.",
     photo: "/team/developer-adil-husain-v2.jpg",
+    experience: null,
   },
 ];
+
+/**
+ * PARTNER INSTITUTIONS — empty until real names and marks are supplied.
+ *
+ * `PartnerGrid` renders nothing while this is empty. Populate it and the
+ * grid activates on the next deploy — no layout or component change needed.
+ * Never fill this with placeholder or invented lender names.
+ */
+export interface Partner {
+  name: string;
+  logo: string;
+}
+
+export const PARTNERS: Partner[] = [];
+
+/**
+ * TESTIMONIALS — empty until a real, verifiable customer quote exists.
+ *
+ * `TestimonialPanel` renders nothing while this is empty. Supports a single
+ * entry as well as several. Never fill this with an invented quote — a fake
+ * testimonial in a lending context is a compliance problem, not a
+ * placeholder.
+ */
+export interface Testimonial {
+  quote: string;
+  name: string;
+  detail: string;
+  /** Optional vertical mobile-shot video, e.g. "/testimonials/name.mp4". */
+  videoSrc?: string;
+}
+
+export const TESTIMONIALS: Testimonial[] = [];
+
+/**
+ * PLAY STORE — set via NEXT_PUBLIC_PLAY_STORE_URL once the listing is live.
+ * Every component reading this renders a "Coming soon" state until then.
+ */
+export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL || null;
+
+/**
+ * APP SCREENSHOTS — empty until real screenshots of the shipped app exist.
+ * `AppSection` renders nothing in this slot while empty. Never fill with a
+ * mockup or a screenshot of an unfinished build.
+ */
+export const APP_SCREENSHOTS: { src: string; alt: string }[] = [];
+
+/**
+ * PERSONAL LOAN REWARD — active. Applies only to Personal Loan, paid by
+ * Loan Manager from its own payout on successful disbursement. Never paid
+ * by the lender; never changes EMI, repayment or lender pricing.
+ */
+export const PERSONAL_LOAN_REWARD = {
+  active: true,
+  maxPercent: 1,
+  headline: "A reward on your Personal Loan, paid by us.",
+  summary:
+    `On successful disbursement of a Personal Loan facilitated through ${COMPANY.brand}, we pay you a reward of up to 1% of ` +
+    `the disbursed loan amount, funded entirely from our own payout — never from the lender, and never added to your loan.`,
+  terms: [
+    "Applies only to Personal Loan applications facilitated through Loan Manager.",
+    "The reward is paid by Rectangle Consultancy and Services Pvt. Ltd. from its own facilitation payout — it is not paid, funded or reimbursed by the lending institution.",
+    "The reward is calculated as up to 1% of the disbursed Personal Loan principal. The exact percentage for a given case is confirmed in writing before disbursement.",
+    "Payment is conditional on successful disbursement of the loan. No reward is payable if the application is not approved or the loan is not disbursed.",
+    "The reward does not increase your EMI, does not increase your total repayment, and does not change the interest rate, tenure or any other term set by the lender.",
+    "The reward is separate from, and has no bearing on, the lender's approval decision or pricing.",
+    "Loan Manager may modify or withdraw this reward for future applications at its discretion; terms in force at the time your application is submitted apply to your case.",
+    "This reward is not a discount, rebate or reduction on your loan and must not be read as one — it is a direct payment from Loan Manager to you.",
+  ],
+} as const;

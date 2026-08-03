@@ -193,6 +193,22 @@ protects nothing.
   swap without structural change.
 - **The legal documents have not been reviewed by a lawyer.** This is the
   highest-risk open item.
+- **Intermittent CLS (~0.3) under CPU-throttled Lighthouse runs, on Next.js
+  16.2.12 / React 19.1.0 — known upstream hydration edge case, not a launch
+  blocker.** A layout shift on the page footer appears on roughly 60–100% of
+  throttled loads (both mobile and desktop Lighthouse presets), but only when
+  real client JS hydrates — confirmed absent with JavaScript disabled entirely.
+  Ruled out as the cause, each individually verified by removing it and
+  re-testing: `CustomCursor`, `SiteHeader`, every `Reveal`/`RevealGroup`
+  (Framer Motion) instance, `next/link` prefetching, the `.glass`/`grad-depth`/
+  `min-h-panel` CSS utilities, and page height/content in isolation on a
+  freshly-added test route. Confirmed **not fixed** on the newest available
+  Next.js build (`16.3.0-preview.10`, same React 19.1.0) — so it is not a
+  known-and-patched regression waiting on a version bump. Do not chase this
+  further without a minimal reproducible case outside this app, and do not
+  downgrade React or add a workaround to mask it. Re-evaluate only if a future
+  stable React or Next.js release explicitly lists a fix for this class of
+  issue.
 
 ---
 

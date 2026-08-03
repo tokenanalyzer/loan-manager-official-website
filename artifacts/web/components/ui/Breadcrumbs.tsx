@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { COMPANY } from "@/content/company";
 
 export interface Crumb {
   label: string;
@@ -15,7 +16,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
       "@type": "ListItem",
       position: i + 1,
       name: c.label,
-      ...(c.href ? { item: `https://www.loanmanagerapp.com${c.href}` } : {}),
+      ...(c.href ? { item: `${COMPANY.siteUrl}${c.href}` } : {}),
     })),
   };
 

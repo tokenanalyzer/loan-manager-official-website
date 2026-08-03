@@ -26,7 +26,7 @@ export default function LegalIndex() {
         lede="These are the same documents that govern the Loan Manager app. Presentation differs; meaning does not."
         crumbs={[{ label: "Legal" }]}
       />
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
         <RevealGroup className="grid gap-5 md:grid-cols-2">
           {LEGAL_DOCS.map((d) => {
             const slug = d.href.split("/").pop()!;

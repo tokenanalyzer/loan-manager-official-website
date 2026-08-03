@@ -31,10 +31,10 @@ export default function EmiPage() {
         lede="No phone number, no email, no account. Move the sliders and the figures update instantly — nothing leaves this page."
         crumbs={[{ label: "Tools" }, { label: "EMI estimator" }]}
       />
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
         <Reveal><EstimatorPanel /></Reveal>
       </Section>
-      <Section ground="surface" index="02" label="Questions" title="What this does and does not tell you." className="defer-paint">
+      <Section ground="surface" index="02" label="Questions" title="What this does and does not tell you.">
         <div className="mt-12 max-w-[860px]">
           <Reveal><Accordion items={FAQ} /></Reveal>
         </div>

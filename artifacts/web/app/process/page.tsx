@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "How it works",
   description:
     "The full Loan Manager process: understand, prepare, submit, support. Real durations, and a clear statement of what we do not decide.",
-  alternates: { canonical: "/process" },
+  alternates: { canonical: "/process", languages: { "en-IN": "/process", "hi-IN": "/hi/process" } },
 };
 
 const PROMISES = [
@@ -35,7 +35,7 @@ export default function ProcessPage() {
         crumbs={[{ label: "How it works" }]}
       />
 
-      <Section ground="canvas" className="defer-paint">
+      <Section ground="canvas">
         <h2 className="sr-only">The four stages</h2>
         <ProcessTrack />
         <Reveal>
@@ -48,7 +48,7 @@ export default function ProcessPage() {
         index="02"
         label="Commitments"
         meta="What you can hold us to"
-        title="Four things you can expect throughout." className="defer-paint"
+        title="Four things you can expect throughout."
       >
         <RevealGroup className="mt-14 grid gap-6 md:grid-cols-2">
           {PROMISES.map((p, i) => (
@@ -71,7 +71,7 @@ export default function ProcessPage() {
         label="Not yet"
         meta="The honest answer"
         title="Sometimes the right advice is to wait."
-        lede="Some files are not ready. A recent overdue, banking that does not yet reconcile with declared income, or property documentation that is incomplete. Submitting anyway wastes your time and leaves a mark on your credit report." className="defer-paint"
+        lede="Some files are not ready. A recent overdue, banking that does not yet reconcile with declared income, or property documentation that is incomplete. Submitting anyway wastes your time and leaves a mark on your credit report."
       >
         <Reveal>
           <StatedLimit

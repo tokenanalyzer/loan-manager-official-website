@@ -139,6 +139,17 @@ export const LEGAL: Record<string, LegalDoc> = {
         ],
       },
       {
+        heading: "Personal Loan reward",
+        body: [
+          `On successful disbursement of a Personal Loan facilitated through ${B}, ${E} pays you a reward of up to 1% of the disbursed loan amount. This reward is funded entirely from ${E}'s own facilitation payout — it is never paid, funded or reimbursed by the lending institution.`,
+          "This reward applies only to Personal Loan applications. It is not available on any other product on this site.",
+          "The exact percentage applicable to your case, and the stage at which it is paid, is confirmed to you in writing once your loan is sanctioned. Payment is conditional on successful disbursement; no reward is payable if the application is not approved or the loan is not disbursed.",
+          "The reward does not increase your EMI, does not increase your total repayment, and does not change the interest rate, tenure, processing fee or any other term set by the lender. It has no bearing on, and does not influence, the lender's approval decision or pricing.",
+          `${E} may modify or withdraw this reward for future applications at its discretion. The terms in force on the date your application is submitted apply to your case, regardless of later changes.`,
+          "This reward is a direct payment from us to you. It is not a discount, rebate or reduction on your loan, and must not be read or advertised as one.",
+        ],
+      },
+      {
         heading: "Prohibited use",
         body: [
           "You agree not to use this service to submit fraudulent applications or documents, impersonate another person, or interfere with the platform's normal operation.",

@@ -70,6 +70,10 @@ export function CustomCursor() {
     const isFinePointer = window.matchMedia("(pointer: fine)").matches;
     if (!isFinePointer || prefersReduced) return;
 
+    // matchMedia only exists client-side, so this can never be known during
+    // SSR or the first render — an effect setting state on mount is the only
+    // way to activate the cursor without a hydration mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setActive(true);
     document.documentElement.classList.add("custom-cursor-active");
 

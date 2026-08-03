@@ -467,12 +467,6 @@
     will-change: transform;
   }
   .lift:hover { transform: translateY(-6px); }
-
-  /* Content-visibility: below-fold sections skip layout until near viewport */
-  .defer-paint {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 600px;
-  }
 }
 
 /* ============================================================
