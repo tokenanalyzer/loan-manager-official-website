@@ -72,6 +72,10 @@ export const metadata: Metadata = {
 /**
  * Organization + ProfessionalService.
  * Deliberately NOT FinancialService or BankOrCreditUnion — those imply lending.
+ *
+ * `identifier` (the CIN) is populated only when COMPANY_CIN is set — Next
+ * omits the field entirely otherwise, so this is inert until the real CIN
+ * is added to the environment, with no further code change needed then.
  */
 const jsonLd = {
   "@context": "https://schema.org",
@@ -81,6 +85,13 @@ const jsonLd = {
   url: SITE,
   logo: `${SITE}/brand/logo.png`,
   slogan: COMPANY.tagline,
+  ...(process.env.COMPANY_CIN && {
+    identifier: {
+      "@type": "PropertyValue",
+      propertyID: "CIN",
+      value: process.env.COMPANY_CIN,
+    },
+  }),
   parentOrganization: {
     "@type": "Organization",
     name: COMPANY.legalName,

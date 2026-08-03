@@ -153,3 +153,10 @@ export const LOCATIONS: LocationPage[] = ENTRIES.map((e) => ({
 }));
 
 export const CITIES: City[] = ["Thane", "Mumbai", "Navi Mumbai"];
+
+export function locationsByCity(): { city: City; pages: LocationPage[] }[] {
+  return CITIES.map((city) => ({
+    city,
+    pages: LOCATIONS.filter((l) => l.city === city),
+  }));
+}

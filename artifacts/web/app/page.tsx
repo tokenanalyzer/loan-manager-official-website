@@ -24,6 +24,7 @@ import { EstimatorPanel } from "@/components/ui/EstimatorPanel";
 import { CredentialCard } from "@/components/ui/CredentialCard";
 import { TestimonialPanel } from "@/components/ui/TestimonialPanel";
 import { AppSection } from "@/components/ui/AppSection";
+import { AllAreasWeServe } from "@/components/ui/AllAreasWeServe";
 import { ParallaxGlow } from "@/components/ui/ParallaxGlow";
 import { HeroLogoStage } from "@/components/ui/HeroLogoStage";
 
@@ -179,6 +180,15 @@ export default function HomePage() {
               </RevealItem>
             ))}
           </RevealGroup>
+
+          <Reveal>
+            <div className="mt-16 border-t border-line pt-12">
+              <h3 className="text-h3">Areas we serve</h3>
+              <div className="mt-8">
+                <AllAreasWeServe />
+              </div>
+            </div>
+          </Reveal>
         </Shell>
       </section>
 
