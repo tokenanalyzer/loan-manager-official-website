@@ -36,8 +36,8 @@ export function CustomCursor() {
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
 
-  const dotX = useSpring(x, { stiffness: 900, damping: 50, mass: 0.2 });
-  const dotY = useSpring(y, { stiffness: 900, damping: 50, mass: 0.2 });
+  const dotX = useSpring(x, { stiffness: 600, damping: 45, mass: 0.25 });
+  const dotY = useSpring(y, { stiffness: 600, damping: 45, mass: 0.25 });
   // Tightened from the first pass (200/26/0.6) — still trails behind the dot
   // enough to read as depth, but settles fast enough to never feel laggy.
   const orbX = useSpring(x, { stiffness: 280, damping: 28, mass: 0.45 });
@@ -128,7 +128,17 @@ export function CustomCursor() {
       <motion.div
         aria-hidden
         className="pointer-events-none fixed left-0 top-0 z-[9999] size-2 -ml-1 -mt-1 rounded-full bg-white"
-        style={{ x: dotX, y: dotY, opacity: textMode ? 0 : 1 }}
+        style={{
+          x: dotX,
+          y: dotY,
+          opacity: textMode ? 0 : 1,
+          // The site has both light (canvas/surface/linen) and dark
+          // (grad-depth/navy) sections. A flat white dot disappears entirely
+          // over light backgrounds. `difference` inverts against whatever is
+          // beneath it — black over light, white over dark — so it stays
+          // visible everywhere without tracking each section's own colour.
+          mixBlendMode: "difference",
+        }}
       />
       <motion.div
         aria-hidden
