@@ -142,7 +142,15 @@ export function SiteHeader() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[padding,background-color] duration-[320ms] ease-[cubic-bezier(0.2,0,0,1)]",
-        lifted ? "glass py-3" : "py-5"
+        // .glass assumes a dark backdrop behind it (see its comment in
+        // globals.css) — fine for surfaces that only ever sit over dark
+        // sections, but this header is fixed and scrolls over light
+        // sections (bg-canvas/bg-surface) too, where translucent .glass
+        // plus white nav text became unreadable. .glass-nav is the same
+        // frosted family at high enough opacity to stay legible on its
+        // own, regardless of what's scrolled behind it — already used
+        // correctly for the mobile menu panel below.
+        lifted ? "glass-nav py-3" : "py-5"
       )}
     >
       {/* premium glass micro-details — thin shimmering edge + soft under-glow, only once lifted */}
