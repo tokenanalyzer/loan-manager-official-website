@@ -169,20 +169,6 @@
     color: #fff;
   }
 
-  /*
-     Custom cursor: the class is only ever added by CustomCursor.tsx after it
-     has confirmed a fine pointer and no reduced-motion preference, so a
-     script failure or slow hydration never leaves a visitor with no cursor
-     at all. Text fields keep the native caret — a decorative dot is not a
-     substitute for knowing exactly where you're about to type.
-  */
-  html.custom-cursor-active,
-  html.custom-cursor-active a,
-  html.custom-cursor-active button,
-  html.custom-cursor-active [role="button"] {
-    cursor: none;
-  }
-
   h1,
   h2,
   h3,
