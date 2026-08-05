@@ -53,14 +53,6 @@ export default function HomePage() {
     <>
       {/* ══ 01 · HERO ══ Purpose: state what this is inside five seconds */}
       <section className="relative grad-depth text-white overflow-hidden">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.055]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 88px)",
-          }}
-        />
         <ParallaxGlow
           className="pointer-events-none absolute -top-1/3 left-1/2 h-[70rem] w-[70rem] rounded-full opacity-25"
           style={{

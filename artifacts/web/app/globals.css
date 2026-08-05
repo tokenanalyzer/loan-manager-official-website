@@ -196,12 +196,12 @@
      automatically since none reference raw colour values of their own. */
   .grad-depth {
     background-image:
-      radial-gradient(ellipse 60% 45% at 18% -8%, rgba(29, 111, 242, 0.16) 0%, transparent 62%),
-      radial-gradient(ellipse 55% 42% at 102% 6%, rgba(27, 46, 159, 0.26) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 45% at 18% -8%, rgba(29, 111, 242, 0.22) 0%, transparent 62%),
+      radial-gradient(ellipse 55% 42% at 102% 6%, rgba(27, 46, 159, 0.32) 0%, transparent 60%),
       linear-gradient(
         165deg,
         var(--color-abyss) 0%,
-        var(--color-navy-900) 48%,
+        var(--color-navy-900) 30%,
         var(--color-navy-800) 100%
       );
   }
