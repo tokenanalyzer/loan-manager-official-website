@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { COMPANY } from "@/content/company";
@@ -59,10 +60,26 @@ export function Logo({
   className?: string;
 }) {
   const reduce = useReducedMotion();
+  const pathname = usePathname();
   const height = Math.round(size * MARK_RATIO);
+  const onHome = pathname === "/";
 
   return (
-    <Link href="/" className={cn("flex items-center gap-3 group", className)}>
+    <Link
+      href="/"
+      // On "/" itself, Next.js treats a Link to "/" as a no-op (same URL) —
+      // a scrolled visitor clicking the logo saw nothing happen. Scroll to
+      // the hero ourselves in that one case.
+      onClick={
+        onHome
+          ? (e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+            }
+          : undefined
+      }
+      className={cn("flex items-center gap-3 group", className)}
+    >
       {animated ? (
         <span className="relative inline-flex shrink-0">
           {/* one-time entrance: a bloom of light the mark arrives in */}
