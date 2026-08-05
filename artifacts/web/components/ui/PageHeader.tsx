@@ -25,14 +25,6 @@ export function PageHeader({
 }) {
   return (
     <header className="relative grad-depth text-white overflow-hidden">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.05]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 88px)",
-        }}
-      />
       <div className="relative mx-auto max-w-[1320px] px-5 sm:px-8 pt-32 pb-20 md:pt-44 md:pb-28">
         {crumbs && <Breadcrumbs items={crumbs} />}
         <Reveal>
