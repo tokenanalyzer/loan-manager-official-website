@@ -1,33 +1,58 @@
 import Image from "next/image";
-import { COMPANY, PLAY_STORE_URL, APP_SCREENSHOTS } from "@/content/company";
+import { COMPANY, PLAY_STORE_URL, APK_DOWNLOAD_URL, APP_SCREENSHOTS } from "@/content/company";
 import { Button } from "./Button";
 
 /**
  * APP SECTION
  *
- * While NEXT_PUBLIC_PLAY_STORE_URL is unset, renders an honest "coming soon"
- * state with a notify option — never a live-looking badge that goes nowhere.
- * Once the env var is set, the same markup switches to a real badge and
- * download link automatically, with no further code change.
+ * While neither NEXT_PUBLIC_PLAY_STORE_URL nor NEXT_PUBLIC_APK_DOWNLOAD_URL
+ * is set, renders an honest "coming soon" state with a notify option — never
+ * a live-looking badge that goes nowhere. Once either env var is set, the
+ * same markup switches to a real download link automatically, with no
+ * further code change. Both can be live at once (e.g. a direct APK download
+ * before the Play Store listing exists, then both once it does).
  */
 export function AppSection() {
-  const live = !!PLAY_STORE_URL;
+  const live = !!PLAY_STORE_URL || !!APK_DOWNLOAD_URL;
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
       <div>
         {live ? (
-          <a
-            href={PLAY_STORE_URL!}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 rounded-lg border border-white/25 px-6 py-4
-              text-white transition-colors hover:bg-white hover:text-abyss"
-          >
-            <span className="font-semibold">Get it on Google Play</span>
-            <span aria-hidden>→</span>
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap gap-3">
+              {PLAY_STORE_URL && (
+                <a
+                  href={PLAY_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 rounded-lg border border-white/25 px-6 py-4
+                    text-white transition-colors hover:bg-white hover:text-abyss"
+                >
+                  <span className="font-semibold">Get it on Google Play</span>
+                  <span aria-hidden>→</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )}
+              {APK_DOWNLOAD_URL && (
+                <a
+                  href={APK_DOWNLOAD_URL}
+                  className="inline-flex items-center gap-3 rounded-lg border border-white/25 px-6 py-4
+                    text-white transition-colors hover:bg-white hover:text-abyss"
+                >
+                  <span className="font-semibold">Download APK</span>
+                  <span aria-hidden>→</span>
+                </a>
+              )}
+            </div>
+            {APK_DOWNLOAD_URL && (
+              <p className="text-caption text-white/60 measure">
+                Downloading directly means Android may ask you to allow
+                installs from this source — that&apos;s expected for an app
+                outside Google Play, not a sign of a problem.
+              </p>
+            )}
+          </div>
         ) : (
           <>
             <span className="inline-block rounded-sm bg-white/10 px-3 py-1.5 font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-white/70">

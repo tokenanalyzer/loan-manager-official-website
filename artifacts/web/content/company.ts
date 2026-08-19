@@ -350,6 +350,13 @@ export const TESTIMONIALS: Testimonial[] = [];
 export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL || null;
 
 /**
+ * APK DOWNLOAD — set via NEXT_PUBLIC_APK_DOWNLOAD_URL for a direct download
+ * link (e.g. a GitHub Release asset) while the app isn't yet on Google Play.
+ * `AppSection` renders a "Download APK" button only once this is set.
+ */
+export const APK_DOWNLOAD_URL = process.env.NEXT_PUBLIC_APK_DOWNLOAD_URL || null;
+
+/**
  * APP SCREENSHOTS — empty until real screenshots of the shipped app exist.
  * `AppSection` renders nothing in this slot while empty. Never fill with a
  * mockup or a screenshot of an unfinished build.
