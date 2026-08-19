@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
-import { COMPANY, PLAY_STORE_URL } from "@/content/company";
+import { COMPANY, PLAY_STORE_URL, APK_DOWNLOAD_URL } from "@/content/company";
 
 /** English <-> Hindi equivalents for the pages that have a Hindi version. */
 const HI_EQUIVALENT: Record<string, string> = {
@@ -44,6 +44,9 @@ export function SiteHeader() {
   const pathname = usePathname();
   const isHindi = pathname?.startsWith("/hi") ?? false;
   const langHref = isHindi ? (EN_EQUIVALENT[pathname!] ?? "/") : (HI_EQUIVALENT[pathname ?? "/"] ?? "/hi");
+  // Play Store link takes priority once it exists; the direct APK link is the
+  // fallback while the app isn't listed yet.
+  const getAppHref = PLAY_STORE_URL ?? APK_DOWNLOAD_URL;
 
   const setLangPreference = (lang: "en" | "hi") => {
     try {
@@ -198,8 +201,8 @@ export function SiteHeader() {
           >
             {isHindi ? "EN" : "हिं"}
           </Link>
-          {PLAY_STORE_URL && (
-            <Button variant="onDark" size="sm" href={PLAY_STORE_URL}>
+          {getAppHref && (
+            <Button variant="onDark" size="sm" href={getAppHref}>
               Get the app
             </Button>
           )}
