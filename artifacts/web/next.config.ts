@@ -7,8 +7,12 @@ import type { NextConfig } from "next";
  * nothing when unset — but CSP is evaluated at request time, independent of
  * which env vars happen to be set, so the allowance has to exist in advance.
  * Adding the ID later must never require touching this file again.
+ *
+ * This is the strict marketing baseline — the Firebase/reCAPTCHA/backend-
+ * API origins the customer Web App (`/app/**`) needs live only in `appCsp`
+ * below, never here.
  */
-const csp = [
+const marketingCsp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms",
   "style-src 'self' 'unsafe-inline'",
@@ -20,24 +24,70 @@ const csp = [
   "form-action 'self'",
 ].join("; ");
 
+/**
+ * `/app/**` (the customer Web App) — the marketing baseline above, plus
+ * exactly what Firebase Google Sign-In needs: the Loan Manager backend
+ * (connect-src: api.loanmanagerapp.com — same CORS allowlist as
+ * loanmanagerapp.com/www.loanmanagerapp.com, see the main monorepo's
+ * commit 3c8b193), Firebase Auth's own REST endpoints (connect-src:
+ * identitytoolkit/securetoken.googleapis.com), and the Firebase project's
+ * authDomain (frame-src: loan-manager-india.firebaseapp.com) for the Auth
+ * SDK's internal iframe/popup-helper use.
+ *
+ * A complete, standalone policy (not a diff/patch of marketingCsp) — see
+ * the `headers()` comment below for why that matters here.
+ */
+const appCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://apis.google.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com",
+  "font-src 'self'",
+  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://api.loanmanagerapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://localhost:3001",
+  "frame-src 'self' https://loan-manager-india.firebaseapp.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Belt-and-braces alongside CSP's frame-ancestors 'none' — older
+  // browsers that don't parse CSP frame-ancestors still respect this.
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return [
+      // Order matters and is load-bearing, not cosmetic. Verified against
+      // Next's own route resolver (node_modules/next/dist/server/lib/
+      // router-utils/resolve-routes.js): every matching `headers()` entry
+      // is applied in array order into the same response-headers object
+      // via plain `resHeaders[key] = value` assignment — a later match
+      // overwrites an earlier one for the same key, so exactly one
+      // Content-Security-Policy header is ever sent, never two raw header
+      // lines. (That distinction matters: if a browser *did* receive two
+      // separate CSP headers, it would enforce their intersection, not
+      // let the second widen the first — https://www.w3.org/TR/CSP3/
+      // #multiple-policies — which would have silently broken /app/**'s
+      // extra origins instead of granting them. Confirmed empirically too,
+      // via `next start` + curl, in the same session as this change.)
       {
         source: "/:path*",
-        headers: [
-          { key: "Content-Security-Policy", value: csp },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          // Belt-and-braces alongside CSP's frame-ancestors 'none' — older
-          // browsers that don't parse CSP frame-ancestors still respect this.
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
-        ],
+        headers: [{ key: "Content-Security-Policy", value: marketingCsp }, ...securityHeaders],
+      },
+      {
+        // Matches every /app/** route (including /app itself); declared
+        // after the entry above so its CSP value wins there.
+        source: "/app/:path*",
+        headers: [{ key: "Content-Security-Policy", value: appCsp }, ...securityHeaders],
       },
     ];
   },
