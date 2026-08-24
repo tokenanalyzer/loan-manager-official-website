@@ -11,11 +11,17 @@ import { join } from "node:path";
 const issues = [];
 const routes = new Set();
 
+/** Route groups — `(name)` — organize files but contribute nothing to the URL. */
+const isRouteGroup = (name) => /^\(.+\)$/.test(name);
+
 function walkRoutes(dir, base = "") {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) walkRoutes(p, `${base}/${name}`);
-    else if (name === "page.tsx") routes.add(base || "/");
+    if (statSync(p).isDirectory()) {
+      walkRoutes(p, isRouteGroup(name) ? base : `${base}/${name}`);
+    } else if (name === "page.tsx") {
+      routes.add(base || "/");
+    }
   }
 }
 walkRoutes("app");

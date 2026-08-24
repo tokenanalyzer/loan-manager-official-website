@@ -9,13 +9,24 @@ const files = [];
     if (n === "node_modules" || n === ".next" || n === ".git") continue;
     const p = join(d, n);
     if (statSync(p).isDirectory()) walk(p);
-    else if ([".tsx", ".ts", ".css"].includes(extname(p))) files.push(p);
+    // Forward-slash normalized: every startsWith/includes check below (this
+    // file's own and the route-group scoping added for /app/**) compares
+    // against literal "/" paths, and `path.join` emits "\" on Windows.
+    else if ([".tsx", ".ts", ".css"].includes(extname(p))) files.push(p.replace(/\\/g, "/"));
   }
 })(".");
 const src = (p) => readFileSync(p, "utf8");
 const g = readFileSync("app/globals.css", "utf8");
-const pages = files.filter((f) => f.endsWith("page.tsx") && f.startsWith("app"));
-const comps = files.filter((f) => f.startsWith("components"));
+/**
+ * Marketing-only scope. `/app/**` (the authenticated customer Web App,
+ * `app/app/**` + `components/app/**` + `lib/app/**`) is a sibling product
+ * surface with its own shell, its own design language application, and no
+ * SEO/structured-data/PageHeader-spine obligations — every check below that
+ * walks `pages`/`comps` is a marketing-site rule and must not be forced onto
+ * it. See §15 for the customer app's own (lighter) checks instead.
+ */
+const pages = files.filter((f) => f.endsWith("page.tsx") && f.startsWith("app/(marketing)/"));
+const comps = files.filter((f) => f.startsWith("components") && !f.startsWith("components/app/"));
 
 let pass = 0, warn = 0, fail = 0;
 const ok = (m) => { console.log(`  ✓ ${m}`); pass++; };
@@ -59,9 +70,14 @@ console.log("\n━━ 4. SEO ━━");
 const noMeta = pages.filter(p => !/export const metadata|generateMetadata/.test(src(p)));
 noMeta.length ? er(`no metadata: ${noMeta}`) : ok(`all ${pages.length} pages export metadata`);
 const l = src("app/layout.tsx");
-/application\/ld\+json/.test(l) ? ok("Organization JSON-LD present") : er("no JSON-LD");
+// Organization/WebSite/LocalBusiness JSON-LD lives in the marketing route
+// group's own layout (app/(marketing)/layout.tsx), not the true root layout
+// (app/layout.tsx) — the root shell is shared with /app/**, which must not
+// inherit business structured data it doesn't need. See docs/ARCHITECTURE.md.
+const ml = src("app/(marketing)/layout.tsx");
+/application\/ld\+json/.test(ml) ? ok("Organization JSON-LD present") : er("no JSON-LD");
 (() => {
-  const active = l.split("\n").filter(x => !/^\s*(\*|\/\/|\/\*)/.test(x)).join("\n");
+  const active = ml.split("\n").filter(x => !/^\s*(\*|\/\/|\/\*)/.test(x)).join("\n");
   return /FinancialService|BankOrCreditUnion/.test(active);
 })() ? er("schema implies lending — must not") : ok("schema does not imply lending (Organization + ProfessionalService)");
 existsSync("app/sitemap.ts") ? ok("sitemap route present") : er("no sitemap");
@@ -71,8 +87,8 @@ const sm = src("app/sitemap.ts");
   ? ok("sitemap covers all dynamic routes") : er("sitemap misses dynamic routes");
 const faqLd = pages.filter(p => /FAQPage/.test(src(p))).length;
 faqLd ? ok(`FAQPage schema on ${faqLd} page type(s)`) : wn("no FAQPage schema");
-/canonical/.test(src("app/services/[slug]/page.tsx")) ? ok("canonicals on dynamic routes") : wn("no canonical");
-/WebSite/.test(l) ? ok("WebSite JSON-LD present, separate from Organization") : er("no WebSite schema");
+/canonical/.test(src("app/(marketing)/services/[slug]/page.tsx")) ? ok("canonicals on dynamic routes") : wn("no canonical");
+/WebSite/.test(ml) ? ok("WebSite JSON-LD present, separate from Organization") : er("no WebSite schema");
 /openGraph:\s*\{[\s\S]*images:/.test(l) ? ok("Open Graph image configured") : er("no og:image");
 /twitter:\s*\{/.test(l) ? ok("Twitter/X card configured") : er("no twitter card");
 existsSync("app/manifest.ts") ? ok("web app manifest present") : er("no manifest");
@@ -155,7 +171,7 @@ attributed.length === surfaces.length
 const foot = src("components/sections/SiteFooter.tsx");
 /ATTRIBUTION/.test(foot) ? ok("footer states ownership on every page of the site") : er("footer lacks attribution");
 
-const legalTpl = src("app/legal/[doc]/page.tsx");
+const legalTpl = src("app/(marketing)/legal/[doc]/page.tsx");
 /EntityLine/.test(legalTpl) && /EntityPanel/.test(legalTpl)
   ? ok("all legal documents state ownership in header and footer")
   : er("legal template lacks attribution");
