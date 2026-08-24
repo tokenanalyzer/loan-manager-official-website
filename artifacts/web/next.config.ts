@@ -44,7 +44,16 @@ const appCsp = [
   "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com",
   "font-src 'self'",
   "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://api.loanmanagerapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://localhost:3001",
-  "frame-src 'self' https://loan-manager-india.firebaseapp.com",
+  // object-src covers <embed>/<object> — needed for the Documents page's
+  // PDF preview, which loads a blob: URL into an <embed type="application/
+  // pdf">. Without this, object-src falls back to default-src 'self',
+  // which (unlike img-src above) does not implicitly cover blob:, so
+  // Chrome's PDF plugin silently fails to load with no console error.
+  // Chrome renders that embedded PDF viewer as an internal frame
+  // (MimeHandlerView), so frame-src also needs blob: or Chrome blocks it
+  // with an explicit "This content is blocked" placeholder.
+  "object-src 'self' blob:",
+  "frame-src 'self' blob: https://loan-manager-india.firebaseapp.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

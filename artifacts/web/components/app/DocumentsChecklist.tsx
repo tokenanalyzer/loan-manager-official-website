@@ -10,6 +10,8 @@ import { ALLOWED_DOCUMENT_MIME_TYPES, MAX_DOCUMENT_FILE_SIZE_BYTES } from "@/lib
 import { PageLoading, PageError, EmptyState } from "@/components/app/PageStates";
 import { DocumentStatusBadge } from "@/components/app/StatusBadge";
 import { UploadIcon } from "@/components/app/icons";
+import { DocumentPreviewModal, useDocumentPreview } from "@/components/app/DocumentPreviewModal";
+import { VersionHistoryModal, useVersionHistory } from "@/components/app/VersionHistoryModal";
 
 const CATEGORY_LABEL: Record<string, string> = {
   identity: "Identity",
@@ -68,9 +70,13 @@ function allRequiredSatisfied(overview: DocumentsOverview): boolean {
 function DocumentTypeRow({
   type,
   onRefresh,
+  onPreview,
+  onViewHistory,
 }: {
   type: DocumentTypeOverview;
   onRefresh: () => void;
+  onPreview: (target: { id: string; fileName: string; mimeType: string | null }) => void;
+  onViewHistory: (target: { id: string; fileName: string }) => void;
 }) {
   const { api } = useAuth();
   const handleSessionExpired = useSessionExpiredHandler();
@@ -141,9 +147,30 @@ function DocumentTypeRow({
               <>
                 <div className="min-w-0 flex items-center gap-2">
                   <DocumentStatusBadge status={slot.document.verificationStatus} />
-                  <span className="truncate text-caption text-slate-600">{slot.document.originalFileName}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onPreview({
+                        id: slot.document!.id,
+                        fileName: slot.document!.originalFileName,
+                        mimeType: slot.document!.mimeType,
+                      })
+                    }
+                    className="truncate text-caption text-blue-600 hover:underline"
+                  >
+                    {slot.document.originalFileName}
+                  </button>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onViewHistory({ id: slot.document!.id, fileName: slot.document!.originalFileName })
+                    }
+                    className="text-caption font-medium text-blue-600 hover:underline"
+                  >
+                    History
+                  </button>
                   <button
                     type="button"
                     onClick={() => triggerUpload(slot.slotIndex)}
@@ -219,6 +246,8 @@ export function DocumentsChecklist({
 }) {
   const path = categoryId ? `/v1/documents?categoryId=${encodeURIComponent(categoryId)}` : "/v1/documents";
   const { data, loading, error, refetch } = useApiQuery<DocumentsOverview>(path, [categoryId]);
+  const preview = useDocumentPreview();
+  const history = useVersionHistory();
 
   useEffect(() => {
     onReadyChange?.(data ? allRequiredSatisfied(data) : false);
@@ -240,11 +269,19 @@ export function DocumentsChecklist({
           <h2 className="text-h3 text-ink mb-1">{CATEGORY_LABEL[group.category] ?? group.category}</h2>
           <div>
             {group.types.map((type) => (
-              <DocumentTypeRow key={type.code} type={type} onRefresh={refetch} />
+              <DocumentTypeRow
+                key={type.code}
+                type={type}
+                onRefresh={refetch}
+                onPreview={preview.open}
+                onViewHistory={history.open}
+              />
             ))}
           </div>
         </div>
       ))}
+      <DocumentPreviewModal target={preview.target} onClose={preview.close} />
+      <VersionHistoryModal target={history.target} onClose={history.close} />
     </div>
   );
 }
