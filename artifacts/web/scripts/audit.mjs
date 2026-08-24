@@ -27,6 +27,9 @@ const g = readFileSync("app/globals.css", "utf8");
  */
 const pages = files.filter((f) => f.endsWith("page.tsx") && f.startsWith("app/(marketing)/"));
 const comps = files.filter((f) => f.startsWith("components") && !f.startsWith("components/app/"));
+const appFiles = files.filter(
+  (f) => f.startsWith("app/app/") || f.startsWith("components/app/") || f.startsWith("lib/app/"),
+);
 
 let pass = 0, warn = 0, fail = 0;
 const ok = (m) => { console.log(`  ✓ ${m}`); pass++; };
@@ -140,8 +143,11 @@ const nc = src("next.config.ts");
 /Strict-Transport-Security/.test(nc) ? ok("HSTS set") : wn("no HSTS");
 /X-Frame-Options/.test(nc) ? ok("X-Frame-Options set") : wn("no X-Frame-Options");
 const act = src("app/actions.ts");
-/firebase-admin/.test(act) && !files.some(f=>/from "firebase\/app"/.test(src(f)))
-  ? ok("Firebase Admin server-side only — no client SDK") : er("Firebase client SDK present");
+// Scoped to the marketing bundle only — `/app/**`'s use of the Firebase
+// client SDK (Phone Auth) is a deliberate, separate product decision, not a
+// marketing-site regression. See §15 for that boundary's own check.
+/firebase-admin/.test(act) && ![...pages, ...comps].some(f=>/from "firebase\/app"/.test(src(f)))
+  ? ok("Firebase Admin server-side only — no client SDK in the marketing bundle") : er("Firebase client SDK present in the marketing bundle");
 /z\.object|safeParse/.test(act) ? ok("server-side schema validation on enquiries") : er("no input validation");
 /consentRecord/.test(act) ? ok("consent captured as evidence (DPDP)") : wn("no consent record");
 
@@ -333,6 +339,27 @@ for (const [name, fg, bg, min] of PAIRS) {
   else { er(`${name} — ${v.toFixed(2)}:1 (needs ${min})`); cfail++; }
 }
 cfail === 0 ? ok("every text pair in the system meets WCAG 2.2 AA") : null;
+
+console.log("\n━━ 15. CUSTOMER APP (/app/**) — lightweight ━━");
+/robots:\s*\{\s*index:\s*false/.test(src("app/app/layout.tsx"))
+  ? ok("customer app shell sets robots: noindex — /app/** never gets indexed")
+  : er("customer app shell missing robots: noindex");
+
+// Firebase's client SDK is deliberately confined to firebase-client.ts
+// (the only file allowed to call it) and auth-context.tsx (the only
+// consumer). PhoneOtpForm.tsx's `import type { ConfirmationResult }` is a
+// type-only reference, not a runtime SDK call, so it's allowed too.
+const FIREBASE_BOUNDARY = new Set([
+  "lib/app/firebase-client.ts",
+  "lib/app/auth-context.tsx",
+  "components/app/PhoneOtpForm.tsx",
+]);
+const firebaseLeaks = appFiles.filter(
+  (f) => !FIREBASE_BOUNDARY.has(f) && /from "firebase\//.test(src(f)),
+);
+firebaseLeaks.length
+  ? er(`Firebase SDK imported outside its designated boundary: ${firebaseLeaks.join(", ")}`)
+  : ok("Firebase SDK usage stays inside its designated boundary");
 
 console.log(`\n━━ RESULT ━━\n  ${pass} passed · ${warn} advisory · ${fail} failed\n`);
 process.exit(fail ? 1 : 0);
