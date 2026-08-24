@@ -54,3 +54,9 @@ next-env.d.ts
 out/
 .vercel
 .lighthouseci/
+
+# Local env files — never committed. .env.example files are the only
+# tracked exception (this pattern doesn't match them).
+.env
+.env.local
+.env.*.local
