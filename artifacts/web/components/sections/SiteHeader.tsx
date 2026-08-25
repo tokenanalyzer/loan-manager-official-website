@@ -172,12 +172,12 @@ export function SiteHeader() {
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8 flex items-center justify-between gap-6">
         <Logo size={50} className="gap-4" animated />
 
-        <nav aria-label="Primary" className="hidden lg:flex items-center gap-9">
+        <nav aria-label="Primary" className="hidden xl:flex items-center gap-9 shrink-0">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="relative text-[0.9375rem] font-medium text-white/85 hover:text-white
+              className="relative whitespace-nowrap text-[0.9375rem] font-medium text-white/85 hover:text-white
                 transition-colors duration-200
                 after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0
                 after:bg-blue-300 after:transition-[width] after:duration-200
@@ -197,6 +197,19 @@ export function SiteHeader() {
             lang={isHindi ? "en" : "hi"}
           >
             {isHindi ? "EN" : "हिं"}
+          </Link>
+          {/* Customer portal entry — same domain, no separate auth system;
+              /app/login itself decides whether to show sign-in or bounce an
+              already-authenticated visitor straight to /app. Plain text
+              treatment (no border pill, unlike the buttons around it) to
+              add this entry point without adding to the header's visual
+              weight or crowding the primary nav at narrower desktop widths. */}
+          <Link
+            href="/app/login"
+            className="whitespace-nowrap text-[0.8125rem] font-semibold text-white/85
+              transition-colors hover:text-white"
+          >
+            Login
           </Link>
           {PLAY_STORE_URL && (
             <Button variant="onDark" size="sm" href={PLAY_STORE_URL}>
@@ -218,7 +231,7 @@ export function SiteHeader() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="lg:hidden size-11 grid place-items-center rounded-md border border-white/25 text-white"
+          className="xl:hidden size-11 grid place-items-center rounded-md border border-white/25 text-white"
         >
           <span aria-hidden className="relative block w-5 h-3.5">
             <span className={cn("absolute inset-x-0 top-0 h-px bg-current transition-transform duration-300", open && "translate-y-[6px] rotate-45")} />
@@ -235,7 +248,7 @@ export function SiteHeader() {
           aria-label="Mobile"
           aria-modal="true"
           role="dialog"
-          className="lg:hidden fixed inset-x-0 top-[68px] bottom-0 glass-nav px-5 pt-6 pb-10 overflow-y-auto"
+          className="xl:hidden fixed inset-x-0 top-[68px] bottom-0 glass-nav px-5 pt-6 pb-10 overflow-y-auto"
         >
           <ul className="divide-y divide-white/10">
             {NAV.map((item) => (
@@ -251,7 +264,8 @@ export function SiteHeader() {
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-3">
-            <Button href="/contact" arrow>Talk to an advisor</Button>
+            <Button href="/contact" arrow onClick={() => setOpen(false)}>Talk to an advisor</Button>
+            <Button variant="onDark" href="/app/login" onClick={() => setOpen(false)}>Customer Login</Button>
             <Button variant="onDark" href={COMPANY.contact.whatsappHref}>WhatsApp</Button>
             <Button variant="onDark" href={COMPANY.contact.phoneHref}>{COMPANY.contact.phone}</Button>
             <Button
