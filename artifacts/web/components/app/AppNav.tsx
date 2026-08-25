@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   DashboardIcon,
+  HomeTabIcon,
   ApplicationsIcon,
   DocumentsIcon,
   NotificationsIcon,
@@ -16,6 +17,22 @@ const ITEMS = [
   { href: "/app/applications", label: "Applications", Icon: ApplicationsIcon, exact: false },
   { href: "/app/documents", label: "Documents", Icon: DocumentsIcon, exact: false },
   { href: "/app/notifications", label: "Notifications", Icon: NotificationsIcon, exact: false },
+  { href: "/app/profile", label: "Profile", Icon: ProfileIcon, exact: false },
+] as const;
+
+/**
+ * The Flutter APK's bottom-tab set (`AppShell._destinations` in
+ * `apps/customer-app/lib/core/navigation/app_shell.dart`): Home, Loans,
+ * Documents, Profile — 4 tabs, not 5. Notifications isn't a tab there;
+ * it's reached via a bell icon Flutter puts in its Home screen's own
+ * header row. This web shell has no per-screen header, so the bell
+ * lives in `AppShell`'s persistent mobile top bar instead (see
+ * `AppShell.tsx`) — same destination, different, disclosed placement.
+ */
+const MOBILE_ITEMS = [
+  { href: "/app", label: "Home", Icon: HomeTabIcon, exact: true },
+  { href: "/app/applications", label: "Loans", Icon: ApplicationsIcon, exact: false },
+  { href: "/app/documents", label: "Documents", Icon: DocumentsIcon, exact: false },
   { href: "/app/profile", label: "Profile", Icon: ProfileIcon, exact: false },
 ] as const;
 
@@ -64,8 +81,8 @@ export function MobileAppNav() {
       className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur
         pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-5">
-        {ITEMS.map(({ href, label, Icon, exact }) => {
+      <div className="grid grid-cols-4">
+        {MOBILE_ITEMS.map(({ href, label, Icon, exact }) => {
           const active = isActive(pathname, href, exact);
           return (
             <Link

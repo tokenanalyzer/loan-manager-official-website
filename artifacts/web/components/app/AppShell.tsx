@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/app/auth-context";
 import { DesktopAppNav, MobileAppNav } from "./AppNav";
-import { SignOutIcon } from "./icons";
+import { SignOutIcon, NotificationsIcon } from "./icons";
 
 const PUBLIC_APP_ROUTES = ["/app/login", "/app/session-expired"];
 
@@ -91,17 +91,32 @@ export function AppShell({ children }: { children: ReactNode }) {
               LOAN <span className="text-blue-600">MANAGER</span>
             </span>
           </Link>
-          <button
-            type="button"
-            onClick={() => void signOut()}
-            aria-label="Sign out"
-            className={cn(
-              "flex items-center justify-center size-9 rounded-md text-slate-600",
-              "hover:bg-ink/[0.045] hover:text-ink transition-colors",
-            )}
-          >
-            <SignOutIcon className="size-5" />
-          </button>
+          <div className="flex items-center gap-1">
+            {/* Notifications isn't a bottom tab on mobile (matching the
+                Flutter APK's 4-tab set — see AppNav.tsx) — this bell is
+                where that entry point lives instead. */}
+            <Link
+              href="/app/notifications"
+              aria-label="Notifications"
+              className={cn(
+                "flex items-center justify-center size-9 rounded-md text-slate-600",
+                "hover:bg-ink/[0.045] hover:text-ink transition-colors",
+              )}
+            >
+              <NotificationsIcon className="size-5" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              aria-label="Sign out"
+              className={cn(
+                "flex items-center justify-center size-9 rounded-md text-slate-600",
+                "hover:bg-ink/[0.045] hover:text-ink transition-colors",
+              )}
+            >
+              <SignOutIcon className="size-5" />
+            </button>
+          </div>
         </header>
 
         <main id="main" className="flex-1 px-4 py-6 pb-24 md:px-6 md:py-8 md:pb-8 lg:px-8 xl:px-10">

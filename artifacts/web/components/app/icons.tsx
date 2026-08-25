@@ -21,6 +21,17 @@ function Icon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Flutter bottom-tab "Home" icon — a literal house, not the desktop sidebar's grid glyph (`DashboardIcon`). */
+export function HomeTabIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M4 11.5 12 4l8 7.5" />
+      <path d="M6.5 9.5V20h11V9.5" />
+      <path d="M10 20v-5.5h4V20" />
+    </Icon>
+  );
+}
+
 export function DashboardIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <Icon {...props}>
