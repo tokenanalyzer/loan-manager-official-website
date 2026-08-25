@@ -10,6 +10,7 @@ import { ApplicationStatusBadge } from "@/components/app/StatusBadge";
 import { inr } from "@/lib/utils";
 import { PlusIcon, ApplicationsIcon, UploadIcon, ProfileIcon, NotificationsIcon } from "@/components/app/icons";
 import { LoanCategoryHero } from "@/components/app/LoanCategoryHero";
+import { MobileGreetingHeader, MobileStatRow, MobileQuickApplyRow } from "@/components/app/MobileDashboard";
 
 /** Dashboard quick-actions row — badge colors mirror the reference dashboard's pastel icon circles. */
 const QUICK_ACTIONS: Array<{
@@ -72,12 +73,30 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-h1 text-ink mb-1">{firstName ? `Hi, ${firstName}` : "Welcome"}</h1>
-      <p className="text-body text-slate-600 mb-7">Here&apos;s where things stand with Loan Manager.</p>
+      {/* Desktop header — unchanged. */}
+      <div className="hidden md:block">
+        <h1 className="text-h1 text-ink mb-1">{firstName ? `Hi, ${firstName}` : "Welcome"}</h1>
+        <p className="text-body text-slate-600 mb-7">Here&apos;s where things stand with Loan Manager.</p>
+      </div>
+
+      {/* Mobile header — avatar + time-of-day greeting, matching the Flutter APK's Home screen. */}
+      <div className="md:hidden">
+        <MobileGreetingHeader profile={profile} />
+      </div>
 
       <LoanCategoryHero applications={applications ?? []} customerProfile={customerProfile ?? null} />
 
-      <div className="grid grid-cols-2 gap-4 mb-10 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Mobile-only: compact stat row + horizontal quick-apply row, in the
+          Flutter APK's own order (stat row, then quick apply) — replaces
+          the desktop 5-card grid below rather than squeezing it down. */}
+      <div className="md:hidden">
+        <MobileStatRow applications={applications ?? []} active={active} customerProfile={customerProfile ?? null} />
+        <MobileQuickApplyRow />
+      </div>
+
+      {/* Desktop quick actions — unchanged, just now hidden below md instead
+          of also rendering (2-up) on mobile. */}
+      <div className="hidden md:grid gap-4 mb-10 sm:grid-cols-3 lg:grid-cols-5">
         {QUICK_ACTIONS.map(({ href, label, description, Icon, badgeClass }) => (
           <Link
             key={href}
