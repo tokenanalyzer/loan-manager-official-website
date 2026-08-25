@@ -1,6 +1,26 @@
 import type { NextConfig } from "next";
 
 /**
+ * `/app/**`'s CSP must allow the backend origin the client actually calls
+ * (`lib/app/api-client.ts`'s `NEXT_PUBLIC_API_BASE_URL`, same default). In
+ * production that's always `https://api.loanmanagerapp.com`, already listed
+ * below explicitly. Only when a *different* origin is configured (i.e. local
+ * dev pointing at `http://localhost:3001`) do we add it here too — derived
+ * from the env var itself, never hardcoded, so a production build never
+ * ships a CSP that references localhost.
+ */
+const configuredApiOrigin = (() => {
+  const raw = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!raw) return null;
+  try {
+    const origin = new URL(raw).origin;
+    return origin === "https://api.loanmanagerapp.com" ? null : origin;
+  } catch {
+    return null;
+  }
+})();
+
+/**
  * script-src/connect-src/img-src carry Google Analytics 4 and Microsoft
  * Clarity's domains unconditionally. Both integrations are otherwise fully
  * gated behind env vars (see components/analytics/Analytics.tsx) and load
@@ -43,7 +63,12 @@ const appCsp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com",
   "font-src 'self'",
-  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://api.loanmanagerapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com http://localhost:3001",
+  [
+    "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://api.loanmanagerapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
+    configuredApiOrigin,
+  ]
+    .filter(Boolean)
+    .join(" "),
   // object-src covers <embed>/<object> — needed for the Documents page's
   // PDF preview, which loads a blob: URL into an <embed type="application/
   // pdf">. Without this, object-src falls back to default-src 'self',
