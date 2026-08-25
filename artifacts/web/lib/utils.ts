@@ -42,3 +42,24 @@ export function maxPrincipalFromEmi(
   const f = Math.pow(1 + r, n);
   return (emiCapacity * (f - 1)) / (r * f);
 }
+
+/**
+ * Marketing site product slugs (`content/company.ts` PRODUCTS) -> the
+ * Customer Web App's `categoryId` (`lib/app/constants.ts` LOAN_CATEGORIES,
+ * that file lives in the customer-app half of this same package but isn't
+ * imported here to keep the marketing bundle from pulling in app-only
+ * code). "balance-transfer" has no single matching category — a balance
+ * transfer is a request *type* selectable inside the wizard for several
+ * categories, not a category itself — so it deliberately has no mapping;
+ * callers should omit the `categoryId` param in that case and let the
+ * wizard's own category picker handle it, same as a customer who arrives
+ * with no category context at all.
+ */
+export const PRODUCT_SLUG_TO_APP_CATEGORY_ID: Record<string, string> = {
+  "personal-loan": "personal",
+  "home-loan": "home",
+  "business-loan": "business",
+  "education-loan": "education",
+  "vehicle-loan": "vehicle",
+  "loan-against-property": "lap",
+};
