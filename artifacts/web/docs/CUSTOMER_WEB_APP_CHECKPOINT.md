@@ -843,4 +843,74 @@ This is disclosed as a genuine, unresolved verification gap — high code-level 
 - **No business logic touched**: eligibility calculation, API calls, authentication, applications, documents, profile, notifications, backend, CORS, Firebase, and production infrastructure were all left exactly as they were — this section is UI/layout only, confirmed by the diff (4 files, all `/app/**` presentation components).
 - **Desktop design not redesigned again** after the user's approval — only the two explicitly-requested adjustments (hero size-down, then hover) were made this session; the final visual review found no defect requiring further change.
 - **Mobile verification remains the one open, disclosed gap** — not for lack of trying (§26.3), and not blocking the rest of this work per the user's own instruction to fix only genuine blockers and otherwise finish.
+
+---
+
+## 27. PUBLIC WEBSITE ↔ CUSTOMER WEB APP INTEGRATION (2026-08-25, final sprint)
+
+**Mandate**: connect the already-working, already-frozen Customer Web App into the public marketing site as one product — public site at `/`, portal at `/app`, login at `/app/login` — without redesigning either product, without touching backend/Firebase/eligibility/wizard/CORS/production infrastructure, and without breaking anything already shipped (§1–26). `/app/login` had to stay directly shareable (no forced landing-page hop) for WhatsApp/SMS/ads/QR/email distribution.
+
+### 27.1 What changed (5 files)
+
+- **`lib/utils.ts`** — added `PRODUCT_SLUG_TO_APP_CATEGORY_ID`, a small exported map from the marketing site's 7 product slugs (`content/company.ts` `PRODUCTS`) to the Customer Web App's 6 `categoryId` values (`lib/app/constants.ts` `LOAN_CATEGORIES`). `balance-transfer` deliberately has no entry — it's a request *type* selectable inside several categories' wizards, not a category itself, so callers omit `categoryId` for it and the wizard's own picker takes over, same as a customer arriving with no category context at all.
+- **`app/app/login/page.tsx`** — now reads an optional `?categoryId=` param (wrapped in `<Suspense>`, same established pattern as `app/app/applications/new/page.tsx`'s own `?categoryId=` handling — `useSearchParams` requires it during prerendering). Validated against `LOAN_CATEGORIES`; if present and valid, an already-authenticated visitor is redirected straight to `/app/applications/new?categoryId=X` instead of `/app`, skipping the category picker. No auth logic changed — `isFirebaseConfigured()` gate and `GoogleSignInButton` are untouched.
+- **`components/sections/SiteHeader.tsx`** — added a "Login" entry to the desktop actions row and a "Customer Login" button to the mobile menu panel, both pointing at `/app/login`. See §27.2 for a real, load-bearing layout fix this triggered.
+- **`app/(marketing)/services/[slug]/page.tsx`** — added "Apply Now" as the new primary (arrow) CTA in the product-page hero, ahead of the pre-existing "Check your eligibility" / "Talk to an advisor" / "Document checklist" (all three kept, demoted to `onDark` secondary styling, nothing removed). Links to `/app/login?categoryId=X` via the new map, or bare `/app/login` for `balance-transfer`.
+- **`components/ui/EligibilityChecker.tsx`** — added "Apply Now" to the result step, **only in the non-shortfall branch** (deliberately not shown when the calculator determined the visitor's existing EMIs already exceed the affordability threshold, to avoid pushing an under-qualified lead into an application). Uses `a.productSlug` through the same map. The existing WhatsApp-only-transmission disclosure line was updated to also state, accurately, that Apply Now carries forward only the loan type — none of the calculator's other answers.
+
+### 27.2 A real bug the header change caused, found and fixed before shipping
+
+Adding a plain "Customer Login" text link to the desktop actions row (no border, minimal width) caused the primary nav (`Services` / `How it works` / …) to **word-break mid-label** at real desktop widths. Root-caused, not guessed at:
+
+- The header's content row already had **zero horizontal slack** at its `max-w-[1320px]` cap — confirmed by A/B testing the exact same viewport with the new link present vs. temporarily hidden via a live DOM mutation (wrap present → hidden → wrap gone → link restored → wrap back). This is a pre-existing, viewport-independent condition (the cap is fixed, so it reproduces at *every* desktop width ≥ ~1360px, not just this session's automation viewport).
+- The nav `<Link>` items had no `whitespace-nowrap`/`shrink-0`, so when the flex row ran even ~10px over budget, the browser shrank the nav container below its content's natural width and individual multi-word/long labels broke mid-word (confirmed via `getComputedStyle` — items were rendering at `height: 45px`, i.e. two lines, not one).
+- **Fix**: `nav` and its `<Link>` children got `shrink-0 whitespace-nowrap` (never shrink/wrap — protects the nav unconditionally, not just for this one addition). That alone would only convert the failure mode from "garbled text" to "silently overflows its container" at narrower desktop widths, so the nav's visibility breakpoint was also raised from `lg` (1024px) to `xl` (1280px) — verified via a systematic container-width sweep (forcing the header's inner width from 1024px up to 1320px and checking `scrollWidth` vs `clientWidth` at each step) that **1280px viewport is the first point with a genuine, comfortable margin** (0px overflow from ~1150px container width upward; the container at a 1280px viewport is ~1216px). Below `xl`, the hamburger menu now shows instead (same panel, now also carrying "Customer Login" — see §27.1).
+- **Effect on existing behavior**: browser windows in the 1024–1279px band now get the mobile hamburger nav instead of the horizontal desktop nav they'd have gotten before this session. This is a deliberate, disclosed trade-off, not an oversight — it's the only fix that closes the real word-break/overflow bug without redesigning the header's width budget or removing any existing entry from it.
+- **"Login" link styling**: kept intentionally as plain text (no bordered pill, unlike the buttons around it) specifically to add the smallest possible footprint to an already-full row, rather than because of any visual preference.
+
+### 27.3 Verification methodology — a dev-mode-only trap found and worked around
+
+`next dev`'s Fast Refresh/webpack runtime needs `eval()`; this site's own CSP header (`script-src 'self' 'unsafe-inline' …`, no `unsafe-eval` — a deliberate, existing security control, confirmed via `next.config.ts`'s unconditional `headers()`, not touched this session) blocks it. In `next dev` this throws a swallowed `EvalError` during the bootstrap script, and — confirmed by direct testing — silently breaks click-driven interactivity for plain `<button onClick>` elements site-wide (the eligibility calculator's choice buttons, the mobile menu toggle) while `<Link>`/`<a href>` navigation still appeared to work only by falling through to native anchor navigation, not genuine React event handling. This is **pre-existing** (the CSP config predates this session) and does **not** reflect production behavior, since a production bundle carries no Fast Refresh runtime and needs no `eval`.
+
+**Fix for testing, not for the app**: ran `next build --webpack` (already required for Phase 10 anyway) and served it locally with `next start -p 3100`, then re-ran every interactive test against that. All genuine E2E flows below were verified against this production-equivalent server, not against `next dev`.
+
+### 27.4 What was actually clicked through and confirmed (real interactivity, production build)
+
+- Homepage → header "Login" → `/app/login`, renders sign-in screen, no console errors.
+- `/services/personal-loan` → "Apply Now" → `/app/login?categoryId=personal` (href and post-navigation URL both confirmed).
+- `/tools/eligibility` → answered all 6 questions (Personal Loan, defaults for amount/income/EMIs, city "Thane", default credit band) → result step correctly showed the non-shortfall "likely" copy and the new "Apply Now" button → clicked it → `/app/login?categoryId=personal` confirmed.
+- Mobile menu panel (forced open programmatically since the trigger is `xl:hidden` and this session's viewport is fixed above that breakpoint — see §26.3's viewport-lock finding, unchanged this session) → confirmed "Customer Login" renders in the correct position/style between "Talk to an advisor" and "WhatsApp" → clicked → `/app/login`.
+- `/app` with no session → confirmed still redirects to `/app/login` (pre-existing `useAuthGuard`, untouched).
+- No console/CSP errors, no horizontal page overflow (`document.documentElement.scrollWidth` ≤ `innerWidth`) on any of the above pages.
+- **Not completed**: a real Google Sign-In popup. `signInWithPopup` reliably does not complete through this browser-automation layer (established in earlier sessions — the popup either doesn't surface or hangs); clicking "Continue with Google" produced no visible error and no popup, consistent with that known limitation, not a new regression. The `?categoryId=` → post-auth redirect logic in `app/app/login/page.tsx` (§27.1) was verified by code review against the identical, already-shipped pattern in `app/app/applications/new/page.tsx`, not by completing a live sign-in.
+
+### 27.5 Mobile viewport — same structural limitation as §26.3, not re-litigated
+
+This session's browser automation viewport is fixed at 1600×~830 regardless of tool calls (established conclusively across three independent methods in §26.3, including direct Win32 `SetWindowPos`). Genuine 390×844 / 375×812 / 412×915 visual verification was not attempted again for the same reason — it would reproduce the identical, already-proven-unfixable result. Per the explicit instruction not to claim mobile visual verification as PASS without it, this is disclosed honestly rather than re-attempted. Code-level audit of only the *new* surfaces added this session:
+
+- Header "Login" (desktop row): `hidden sm:flex` — never rendered below 640px; mobile users only ever see it via the hamburger panel's "Customer Login" instead.
+- Mobile menu "Customer Login": uses the exact same `Button` component, full-width stacking (`flex flex-col gap-3`), and container as the four sibling entries that were already shipped and working — no new layout mechanism introduced.
+- Service-page "Apply Now": lives inside the pre-existing `flex flex-wrap gap-3` hero CTA row — `flex-wrap` (unchanged) is what already makes that row stack cleanly on narrow screens for the 3 buttons that were there before; a 4th button in the same wrapping container carries no new risk.
+- EligibilityChecker "Apply Now": same reasoning — added into the pre-existing `flex flex-wrap gap-3` result-button row, conditionally rendered, no new container.
+- `pnpm run audit`'s automated responsiveness checks (§27.6) — "all multi-column grids carry breakpoints" etc. — passed with 0 failures against the full set of changed files.
+
+### 27.6 Verification suite (final, this section's changes)
+
+| Check | Result |
+|---|---|
+| `pnpm run typecheck` | ✅ exit 0 |
+| `pnpm run lint` | ✅ exit 0 |
+| `pnpm run audit` (`pnpm run verify`) | ✅ 103 passed · 2 advisory · 0 failed |
+| `next build --webpack` | ✅ clean production build, `/app/login` and all 7 `/services/[slug]` static, re-run after the §27.2 header fix |
+| Console/CSP errors (production build, all touched pages) | ✅ none |
+| Horizontal page overflow (production build) | ✅ none |
+| Header nav word-break/overflow (§27.2) | ✅ fixed and verified at every container width from 1024px to 1320px |
+
+### 27.7 Explicit statements
+
+- **No backend, Firebase config, Google auth implementation, eligibility calculation, application-wizard business logic, document handling, CORS, or production infrastructure changed.** The only `/app/**` file touched is `app/app/login/page.tsx`, and only its post-auth *redirect target* — the auth mechanism itself is byte-identical.
+- **No existing CTA, page, or route removed.** The service-page hero kept all three pre-existing buttons (demoted, not deleted); the header kept every pre-existing entry; the EligibilityChecker kept both existing result-step buttons.
+- **`/app/login` remains directly shareable** — it works with no query param (existing behavior, untouched) and with `?categoryId=X` (new, additive, ignored gracefully if invalid/unrecognized via the same `LOAN_CATEGORIES.some(...)` guard already used elsewhere).
+- **One real bug was found and fixed as part of this work** (§27.2, the header word-break/overflow), disclosed in full rather than papered over — this is the "fix small/safe genuine blockers, don't leave known integration bugs" case from the governing instructions, not scope creep.
+- **Two verification gaps remain, both disclosed, neither a regression**: real Google Sign-In popup completion (§27.4, pre-existing automation limitation) and genuine mobile-viewport visual proof (§27.5, pre-existing automation limitation, first documented in §26.3).
 - **Both local dev servers stopped** at the end of this section's work.
