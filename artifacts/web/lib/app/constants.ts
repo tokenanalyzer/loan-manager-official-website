@@ -23,33 +23,89 @@ export interface LoanCategoryBounds {
   minTermMonths: number;
   maxTermMonths: number;
   processingFeePercent: number;
+  /**
+   * Indicative annual interest rate range (%) — mirrors
+   * `LoanCategory.indicativeRateMin/Max` in the Flutter shared package
+   * (`packages/shared-flutter/lib/src/models/loan_category.dart`). Added
+   * for the Home dashboard's loan-category hero carousel eligibility
+   * estimate (see `components/app/LoanCategoryHero.tsx`) — the wizard's
+   * own live EMI preview doesn't need these, only the dashboard's
+   * per-category "eligible up to" figure does.
+   */
+  indicativeRateMin: number;
+  indicativeRateMax: number;
 }
 
 export const LOAN_REQUEST_TYPES = ["FRESH_LOAN", "TOP_UP", "BALANCE_TRANSFER", "BT_TOPUP", "BT_FRESH"] as const;
 
 export const LOAN_CATEGORY_BOUNDS: Record<string, LoanCategoryBounds> = {
-  personal: { minAmount: 25_000, maxAmount: 15_00_000, minTermMonths: 6, maxTermMonths: 60, processingFeePercent: 0.02 },
-  home: { minAmount: 5_00_000, maxAmount: 5_00_00_000, minTermMonths: 60, maxTermMonths: 360, processingFeePercent: 0.005 },
-  business: { minAmount: 1_00_000, maxAmount: 50_00_000, minTermMonths: 12, maxTermMonths: 60, processingFeePercent: 0.02 },
-  education: { minAmount: 25_000, maxAmount: 40_00_000, minTermMonths: 12, maxTermMonths: 120, processingFeePercent: 0.01 },
-  vehicle: { minAmount: 50_000, maxAmount: 25_00_000, minTermMonths: 12, maxTermMonths: 84, processingFeePercent: 0.01 },
-  lap: { minAmount: 5_00_000, maxAmount: 2_00_00_000, minTermMonths: 24, maxTermMonths: 180, processingFeePercent: 0.01 },
+  personal: { minAmount: 25_000, maxAmount: 15_00_000, minTermMonths: 6, maxTermMonths: 60, processingFeePercent: 0.02, indicativeRateMin: 10.5, indicativeRateMax: 24 },
+  home: { minAmount: 5_00_000, maxAmount: 5_00_00_000, minTermMonths: 60, maxTermMonths: 360, processingFeePercent: 0.005, indicativeRateMin: 8.0, indicativeRateMax: 10.5 },
+  business: { minAmount: 1_00_000, maxAmount: 50_00_000, minTermMonths: 12, maxTermMonths: 60, processingFeePercent: 0.02, indicativeRateMin: 11, indicativeRateMax: 20 },
+  education: { minAmount: 25_000, maxAmount: 40_00_000, minTermMonths: 12, maxTermMonths: 120, processingFeePercent: 0.01, indicativeRateMin: 8, indicativeRateMax: 13 },
+  vehicle: { minAmount: 50_000, maxAmount: 25_00_000, minTermMonths: 12, maxTermMonths: 84, processingFeePercent: 0.01, indicativeRateMin: 8.5, indicativeRateMax: 14 },
+  lap: { minAmount: 5_00_000, maxAmount: 2_00_00_000, minTermMonths: 24, maxTermMonths: 180, processingFeePercent: 0.01, indicativeRateMin: 9.5, indicativeRateMax: 13.5 },
 };
 
 export const PROPERTY_TYPE_OPTIONS = ["Residential", "Commercial", "Industrial", "Land/Plot"] as const;
 export const PROPERTY_OWNERSHIP_OPTIONS = ["Self-owned", "Joint ownership", "Family property", "Other"] as const;
 
-/** Not a backend contract — a display list for the category picker, keyed by the real `categoryId` values above. */
+/**
+ * Not a backend contract — a display list for the category picker, keyed
+ * by the real `categoryId` values above. `description` mirrors
+ * `LoanCategory.description` in the Flutter shared package verbatim —
+ * used by the wizard's category picker cards and (new) the dashboard's
+ * hero carousel, so both surfaces show the same copy Flutter does.
+ */
 export const LOAN_CATEGORIES = [
-  { id: "personal", name: "Personal Loan" },
-  { id: "home", name: "Home Loan" },
-  { id: "business", name: "Business Loan" },
-  { id: "education", name: "Education Loan" },
-  { id: "vehicle", name: "Vehicle Loan" },
-  { id: "lap", name: "Loan Against Property" },
+  {
+    id: "personal",
+    name: "Personal Loan",
+    description: "For everyday needs — from a medical emergency to a wedding or family expense.",
+  },
+  {
+    id: "home",
+    name: "Home Loan",
+    description: "Buy, build, or renovate a home with a long-tenure, lower-rate secured loan.",
+  },
+  {
+    id: "business",
+    name: "Business Loan",
+    description: "Working capital or equipment financing for your business.",
+  },
+  {
+    id: "education",
+    name: "Education Loan",
+    description: "Cover tuition, hostel, or other costs for study in India or abroad.",
+  },
+  {
+    id: "vehicle",
+    name: "Vehicle Loan",
+    description: "Finance a new or used car or two-wheeler with a structured repayment plan.",
+  },
+  {
+    id: "lap",
+    name: "Loan Against Property",
+    description: "Unlock funds against your residential or commercial property, without selling it.",
+  },
 ] as const;
 
 export type LoanCategoryId = (typeof LOAN_CATEGORIES)[number]["id"];
+
+/**
+ * Per-category diagonal brand gradient (3-stop) — copied verbatim from
+ * the Flutter app's `_gradientByCategory` in
+ * `apps/customer-app/lib/core/widgets/premium_loan_card.dart`. Backs the
+ * Home dashboard's loan-category hero carousel card art.
+ */
+export const CATEGORY_GRADIENTS: Record<string, readonly [string, string, string]> = {
+  home: ["#0B1E45", "#1D4ED8", "#60A5FA"],
+  vehicle: ["#431407", "#C2410C", "#FB923C"],
+  personal: ["#1B1B45", "#3730A3", "#6366F1"],
+  business: ["#2E1065", "#7C3AED", "#A78BFA"],
+  education: ["#083344", "#0891B2", "#67E8F9"],
+  lap: ["#052E1C", "#15803D", "#4ADE80"],
+};
 
 /**
  * Wizard step plan — mirrors `stepsForCategory()` in the real Flutter app

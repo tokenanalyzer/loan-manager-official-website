@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useAuth } from "@/lib/app/auth-context";
 import { useAuthGuard } from "@/lib/app/use-auth-guard";
 import { useApiQuery } from "@/lib/app/use-api";
-import type { LoanApplication } from "@/lib/app/types";
+import type { LoanApplication, CustomerProfile } from "@/lib/app/types";
 import { PageLoading, PageError } from "@/components/app/PageStates";
 import { ApplicationStatusBadge } from "@/components/app/StatusBadge";
 import { inr } from "@/lib/utils";
 import { ApplicationsIcon, DocumentsIcon } from "@/components/app/icons";
+import { LoanCategoryHero } from "@/components/app/LoanCategoryHero";
 
 export default function DashboardPage() {
   const { ready } = useAuthGuard();
@@ -17,6 +18,7 @@ export default function DashboardPage() {
     ready ? "/v1/loan-applications" : null,
     [ready],
   );
+  const { data: customerProfile } = useApiQuery<CustomerProfile>(ready ? "/v1/customers/me" : null, [ready]);
 
   if (!ready) return <PageLoading />;
 
@@ -27,6 +29,8 @@ export default function DashboardPage() {
     <div>
       <h1 className="text-h1 text-ink mb-1">{firstName ? `Hi, ${firstName}` : "Welcome"}</h1>
       <p className="text-body text-slate-600 mb-7">Here&apos;s where things stand with Loan Manager.</p>
+
+      <LoanCategoryHero applications={applications ?? []} customerProfile={customerProfile ?? null} />
 
       <div className="grid grid-cols-2 gap-3 mb-8">
         <Link

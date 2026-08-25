@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAuthGuard } from "@/lib/app/use-auth-guard";
 import { LOAN_CATEGORIES } from "@/lib/app/constants";
 import { PageLoading } from "@/components/app/PageStates";
@@ -31,11 +32,32 @@ function CategoryPicker({ onSelect }: { onSelect: (categoryId: string) => void }
   );
 }
 
-export default function NewApplicationPage() {
+/**
+ * Reads `?categoryId=` so the Home dashboard's loan-category hero
+ * carousel can deep-link straight into a category's wizard (mirrors the
+ * Flutter app's `/loans/apply?categoryId=X` route). Split out from the
+ * page component and wrapped in Suspense because `useSearchParams` opts
+ * a component into client-side-only rendering during prerendering —
+ * without the boundary `next build` fails with "should be wrapped in a
+ * suspense boundary".
+ */
+function NewApplicationContent() {
   const { ready } = useAuthGuard();
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const initialCategoryId = searchParams.get("categoryId");
+  const [categoryId, setCategoryId] = useState<string | null>(
+    initialCategoryId && LOAN_CATEGORIES.some((c) => c.id === initialCategoryId) ? initialCategoryId : null,
+  );
 
   if (!ready) return <PageLoading />;
   if (!categoryId) return <CategoryPicker onSelect={setCategoryId} />;
   return <ApplicationWizard categoryId={categoryId} />;
+}
+
+export default function NewApplicationPage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <NewApplicationContent />
+    </Suspense>
+  );
 }

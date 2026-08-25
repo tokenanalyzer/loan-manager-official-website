@@ -112,3 +112,78 @@ export function CloseIcon(props: SVGProps<SVGSVGElement>) {
     </Icon>
   );
 }
+
+/**
+ * Loan-category glyphs for the Home dashboard's hero carousel — a
+ * simplified stand-in for the Flutter app's elaborate hand-painted
+ * `_CardArtPainter` scenes (`apps/customer-app/lib/core/widgets/
+ * premium_loan_card.dart`), which draw bespoke per-category vector
+ * illustrations (house with a lit window, a car with speed streaks, a
+ * growth chart with coins, etc). Reproducing those pixel-for-pixel in
+ * CSS/SVG was assessed as disproportionate effort for a badge glyph that
+ * renders at ~18px; these mirror the same category set and the same
+ * simpler icon choices the Flutter app itself already falls back to
+ * elsewhere (`CategoryStyle` in `core/constants/category_style.dart`,
+ * used for the Quick Apply row and Loans For You cards) rather than
+ * inventing new iconography.
+ */
+export function CategoryPersonIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M4.5 20c1.3-3.7 4.3-5.5 7.5-5.5s6.2 1.8 7.5 5.5" />
+    </Icon>
+  );
+}
+
+export function CategoryHomeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M4 11.5 12 4l8 7.5" />
+      <path d="M6.5 9.5V20h11V9.5" />
+      <path d="M10 20v-5.5h4V20" />
+    </Icon>
+  );
+}
+
+export function CategoryBusinessIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M4 9.5 12 6l8 3.5V20H4z" />
+      <path d="M4 9.5v10.5M20 9.5v10.5" />
+      <path d="M9.5 20v-4.5h5V20" />
+      <path d="M8.5 11h1M14.5 11h1M8.5 13.5h1M14.5 13.5h1" />
+    </Icon>
+  );
+}
+
+export function CategoryEducationIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M3 8.5 12 4l9 4.5-9 4.5-9-4.5Z" />
+      <path d="M7 10.7v4.3c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.3" />
+      <path d="M20 8.5v6" />
+    </Icon>
+  );
+}
+
+export function CategoryVehicleIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M4.5 15.5 6 10a2 2 0 0 1 2-1.5h8a2 2 0 0 1 2 1.5l1.5 5.5" />
+      <path d="M3.5 15.5h17v3a1 1 0 0 1-1 1H17a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1v-3Z" />
+      <circle cx="7.5" cy="15.5" r="1.4" />
+      <circle cx="16.5" cy="15.5" r="1.4" />
+    </Icon>
+  );
+}
+
+export function CategoryPropertyIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Icon {...props}>
+      <path d="M6.5 20V5.5A1.5 1.5 0 0 1 8 4h5a1.5 1.5 0 0 1 1.5 1.5V20" />
+      <path d="M14.5 10.5H17a1.5 1.5 0 0 1 1.5 1.5v8" />
+      <path d="M9 7.5h2M9 11h2M9 14.5h2M4.5 20h15" />
+    </Icon>
+  );
+}
