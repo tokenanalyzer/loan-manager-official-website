@@ -8,6 +8,7 @@ import { Section, Shell } from "@/components/ui/Section";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { StatedLimit } from "@/components/ui/StatedLimit";
 import { Button } from "@/components/ui/Button";
+import { PRODUCT_SLUG_TO_APP_CATEGORY_ID } from "@/lib/utils";
 import { Card } from "@/components/ui/Card";
 import { Accordion } from "@/components/ui/Accordion";
 import { ProcessTrack } from "@/components/ui/ProcessTrack";
@@ -49,6 +50,8 @@ export default async function ProductPage({
 
   const product = PRODUCTS.find((p) => p.slug === d.slug)!;
   const others = PRODUCTS.filter((p) => p.slug !== d.slug).slice(0, 3);
+  const applyCategoryId = PRODUCT_SLUG_TO_APP_CATEGORY_ID[d.slug];
+  const applyHref = applyCategoryId ? `/app/login?categoryId=${applyCategoryId}` : "/app/login";
 
   const faqLd = {
     "@context": "https://schema.org",
@@ -71,7 +74,10 @@ export default async function ProductPage({
         crumbs={[{ label: "Services", href: "/services" }, { label: d.name }]}
       >
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button href="/tools/eligibility" size="lg" arrow>
+          <Button href={applyHref} size="lg" arrow>
+            Apply Now
+          </Button>
+          <Button href="/tools/eligibility" size="lg" variant="onDark">
             Check your eligibility
           </Button>
           <Button href="/contact" size="lg" variant="onDark">

@@ -3,7 +3,7 @@
 import { useMemo, useState, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PRODUCTS, COMPANY, LIMITS } from "@/content/company";
-import { cn, inr, maxPrincipalFromEmi } from "@/lib/utils";
+import { cn, inr, maxPrincipalFromEmi, PRODUCT_SLUG_TO_APP_CATEGORY_ID } from "@/lib/utils";
 import { StatedLimit } from "./StatedLimit";
 import { Button } from "./Button";
 import { DUR, EASE } from "@/lib/motion";
@@ -201,6 +201,8 @@ export function EligibilityChecker() {
   }, [a]);
 
   const product = PRODUCTS.find((p) => p.slug === a.productSlug);
+  const applyCategoryId = a.productSlug ? PRODUCT_SLUG_TO_APP_CATEGORY_ID[a.productSlug] : undefined;
+  const applyHref = applyCategoryId ? `/app/login?categoryId=${applyCategoryId}` : "/app/login";
 
   const waMessage = useMemo(() => {
     const lines = [
@@ -380,10 +382,16 @@ export function EligibilityChecker() {
             </div>
 
             <div className="mt-9 flex flex-wrap gap-3">
+              {!result.shortfall && (
+                <Button href={applyHref} size="lg" arrow>
+                  Apply Now
+                </Button>
+              )}
               <Button
                 href={`${COMPANY.contact.whatsappHref}?text=${encodeURIComponent(waMessage)}`}
                 size="lg"
-                arrow
+                variant={result.shortfall ? "primary" : "secondary"}
+                arrow={result.shortfall}
               >
                 Continue on WhatsApp
               </Button>
@@ -400,7 +408,8 @@ export function EligibilityChecker() {
             </div>
             <p className="mt-5 text-caption text-slate-500 max-w-[60ch]">
               Continuing on WhatsApp is the only step that shares anything you entered here — and
-              it happens only when you tap the button above.
+              it happens only when you tap the button above. Applying takes just the loan type
+              forward, nothing else you entered on this page.
             </p>
           </StepShell>
         )}
