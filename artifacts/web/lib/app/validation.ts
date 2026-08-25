@@ -137,3 +137,27 @@ export const bankDetailsSchema = z.object({
   bankAccountHolderName: z.string().max(255).optional(),
 });
 
+/**
+ * The Profile page's own validation scope — deliberately narrower than the
+ * wizard step schemas above. Profile is a partial update of an existing
+ * account, not a first-time application: only `fullName` is required and
+ * every other field is format-checked (same regexes as the backend's
+ * `@Matches` decorators) only when non-empty, matching the real Flutter
+ * `ProfileEditScreen`'s own `TextFormField` validators exactly — it does
+ * not enforce maxLength or numeric bounds client-side either, so this
+ * doesn't invent stricter checks Flutter itself doesn't have.
+ */
+export const profileSchema = z.object({
+  fullName: z.string().min(1, "Enter your full name."),
+  mobileNumber: indianMobile.optional(),
+  panNumber: pan.optional(),
+  aadhaarNumber: aadhaar.optional(),
+  postalCode: pincode.optional(),
+  bankAccountNumber: bankAccountNumber.optional(),
+  bankIfscCode: ifsc.optional(),
+  nomineePhone: indianMobile.optional(),
+  reference1Phone: indianMobile.optional(),
+  reference2Phone: indianMobile.optional(),
+  externalLoanAccountLast4: z.string().regex(/^[0-9]{4}$/, "Must be exactly 4 digits.").optional(),
+});
+

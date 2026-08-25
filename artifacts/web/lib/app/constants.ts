@@ -147,6 +147,72 @@ export function stepsForCategory(categoryId: string | null): WizardStep[] {
   }
 }
 
+/**
+ * Profile page dropdown options — mirror the Flutter app's own
+ * `core/constants/profile_options.dart` and `indian_states.dart` exactly.
+ * Free strings, not enums (the backend's `UpdateCustomerProfileDto`
+ * doesn't hard-enforce a closed set here either — same convention as
+ * `employmentStatus` generally). Deliberately separate from the wizard's
+ * own local GENDER_OPTIONS/EMPLOYMENT_STATUS_OPTIONS/etc. in
+ * `components/app/wizard/steps.tsx`: Flutter itself uses different option
+ * lists for its Application Wizard vs. its Profile screen (e.g. Profile's
+ * employment-status list has 7 options, the wizard's has 5), so matching
+ * each web screen to its own Flutter counterpart is the correct behavior,
+ * not an inconsistency to fix.
+ */
+export const PROFILE_GENDER_OPTIONS = ["Male", "Female", "Other"] as const;
+export const PROFILE_MARITAL_STATUS_OPTIONS = ["Single", "Married", "Divorced", "Widowed"] as const;
+export const PROFILE_EMPLOYMENT_STATUS_OPTIONS = [
+  "Salaried",
+  "Self-Employed (Business)",
+  "Self-Employed (Professional)",
+  "Student",
+  "Homemaker",
+  "Retired",
+  "Unemployed",
+] as const;
+export const PROFILE_NOMINEE_RELATIONSHIP_OPTIONS = ["Spouse", "Parent", "Child", "Sibling", "Other"] as const;
+
+/** India's 28 states + 8 union territories, for the Profile page's "State" dropdown. */
+export const INDIAN_STATES = [
+  "Andaman and Nicobar Islands",
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu and Kashmir",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Ladakh",
+  "Lakshadweep",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+] as const;
+
 /** `apps/backend/src/documents/documents.constants.ts` */
 export const MAX_DOCUMENT_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 export const ALLOWED_DOCUMENT_MIME_TYPES = [
