@@ -967,3 +967,39 @@ One real blocker: Firebase's `authorizedDomains` doesn't include IP addresses, s
 - **Auth fix and mobile shell were committed and pushed separately**, in the order requested: `96fef6f` (auth fix) first, then `d29de81` and `0954b55` (mobile shell/dashboard) as two logically-grouped commits. `96fef6f` was not modified, amended, or rebased by the later commits.
 - **No secrets committed** — `.env.local`/`.env` were never staged; the only credential-shaped value handled this session (a Google OAuth client secret, read from Firebase's Admin API purely to *confirm the Google provider is configured*) was never written to a file or committed, only observed and discarded.
 - **No backend, CSP, or CORS code changed.** The Firebase `authorizedDomains` addition in §28.3 is a live Console-level change (not a code commit) made with explicit permission, and is temporary/local-testing-scoped — it should be reverted once phone testing is done.
+
+### 28.6 End-of-day closeout (2026-08-25, stopping point)
+
+The user personally tested the mobile web app on their own Android phone via the LAN URL from §28.3 and **approved it** — this is real device verification, not automation, and supersedes the "not separately claimed as automation-verified" caveat in §28.4's table for practical purposes: the mobile shell is user-confirmed working, not merely code-audited.
+
+Closeout actions taken once testing was confirmed done:
+- Both local LAN test servers (frontend :3000, backend :3001) stopped.
+- `192.168.1.6` removed from Firebase's `authorizedDomains` — list is back to exactly the original 5 entries (`localhost`, `loan-manager-india.firebaseapp.com`, `loan-manager-india.web.app`, `loanmanagerapp.com`, `www.loanmanagerapp.com`), confirmed via a follow-up read of the config.
+- No further servers left running; no deployment triggered by any of this cleanup (Firebase Console config and stopping local processes don't touch Vercel).
+
+**Final git state (verified immediately before this entry was written):**
+- `git status` on `loan-manager-official-website`: clean, nothing staged or unstaged.
+- `origin/main` == local `HEAD` == `926e842` (confirmed via `git fetch` + `git rev-parse` on both).
+- Parent monorepo (`loan-manager`, where `apps/backend` lives): clean, running the backend locally for LAN testing left no tracked-file changes.
+- No `.env*` file was ever staged or committed at any point this session; `.env.local` is git-ignored (`.gitignore:61`), only the secret-free `.env.example` is tracked.
+
+**Today's full commit sequence** (all on `main`, all pushed, all live in production):
+
+| Commit | Summary |
+|---|---|
+| `64e9dff` | Shared marketing-slug → app-categoryId map; `/app/login?categoryId=` deep-link support |
+| `8349a4c` | Header "Customer Login" entry (desktop + mobile menu) + a real nav word-break/overflow bug found and fixed |
+| `ae27a12` | "Apply Now" CTA on service pages and the eligibility checker, wired to the categoryId deep-link |
+| `6802375` | Checkpoint doc — public site ↔ Customer Web App integration (§27) |
+| `96fef6f` | **Production fix**: Google Sign-In popup → redirect fallback on `auth/internal-error`/`auth/popup-blocked` |
+| `d29de81` | Flutter-APK-style mobile navigation (4-tab `MobileAppNav`, `HomeTabIcon`, notifications bell in `AppShell`) |
+| `0954b55` | Flutter-APK-style mobile Home dashboard (`MobileDashboard.tsx`: greeting header, stat row, Quick Apply row) |
+| `926e842` | Checkpoint doc — auth fix + mobile shell (§28) |
+
+Nothing from today is uncommitted, stashed, reverted, or at risk of loss. Every commit above is present in `origin/main` and reflected in the live production deployment (confirmed live via bundle-content checks after each push, not just an assumed successful deploy).
+
+**Explicitly out of scope tonight, deferred to tomorrow's session by the user's own instruction:** security review — authentication/session security, CSP/security headers, API exposure, authorization, customer-data protection, deployment/security configuration, and any other security gaps found in the existing project. No investigation of these was started.
+
+### 28.7 Exact starting point for tomorrow
+
+Tomorrow's session begins a **separate security-hardening review** of the Customer Web App and its surrounding infrastructure (marketing site + backend + Firebase + Vercel), covering at minimum: authentication/session security, CSP/security headers, API exposure, authorization boundaries, customer-data protection, and deployment/security configuration — plus anything else identified along the way. This is new work, not a continuation of the mobile/auth-fix work above, which is done and closed as of this checkpoint entry.
