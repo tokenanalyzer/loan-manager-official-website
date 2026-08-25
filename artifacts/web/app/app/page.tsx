@@ -8,8 +8,53 @@ import type { LoanApplication, CustomerProfile } from "@/lib/app/types";
 import { PageLoading, PageError } from "@/components/app/PageStates";
 import { ApplicationStatusBadge } from "@/components/app/StatusBadge";
 import { inr } from "@/lib/utils";
-import { ApplicationsIcon, DocumentsIcon } from "@/components/app/icons";
+import { PlusIcon, ApplicationsIcon, UploadIcon, ProfileIcon, NotificationsIcon } from "@/components/app/icons";
 import { LoanCategoryHero } from "@/components/app/LoanCategoryHero";
+
+/** Dashboard quick-actions row — badge colors mirror the reference dashboard's pastel icon circles. */
+const QUICK_ACTIONS: Array<{
+  href: string;
+  label: string;
+  description: string;
+  Icon: typeof PlusIcon;
+  badgeClass: string;
+}> = [
+  {
+    href: "/app/applications/new",
+    label: "New Application",
+    description: "Apply for a new loan",
+    Icon: PlusIcon,
+    badgeClass: "bg-blue-100 text-blue-600",
+  },
+  {
+    href: "/app/applications",
+    label: "My Applications",
+    description: "Track your loan status",
+    Icon: ApplicationsIcon,
+    badgeClass: "bg-emerald-100 text-emerald-600",
+  },
+  {
+    href: "/app/documents",
+    label: "Upload Documents",
+    description: "Submit required documents",
+    Icon: UploadIcon,
+    badgeClass: "bg-amber-100 text-amber-600",
+  },
+  {
+    href: "/app/profile",
+    label: "Update Profile",
+    description: "Manage your profile",
+    Icon: ProfileIcon,
+    badgeClass: "bg-purple-100 text-purple-600",
+  },
+  {
+    href: "/app/notifications",
+    label: "Notifications",
+    description: "View all notifications",
+    Icon: NotificationsIcon,
+    badgeClass: "bg-pink-100 text-pink-600",
+  },
+];
 
 export default function DashboardPage() {
   const { ready } = useAuthGuard();
@@ -32,25 +77,21 @@ export default function DashboardPage() {
 
       <LoanCategoryHero applications={applications ?? []} customerProfile={customerProfile ?? null} />
 
-      <div className="grid grid-cols-2 gap-3 mb-8">
-        <Link
-          href="/app/applications/new"
-          className="rounded-lg border border-line bg-surface p-5 hover:border-blue-500/30 hover:-translate-y-0.5
-            transition-[transform,border-color] shadow-sm"
-        >
-          <ApplicationsIcon className="size-6 text-blue-500 mb-3" />
-          <p className="text-body font-semibold text-ink">Apply for a loan</p>
-          <p className="text-caption text-slate-600 mt-0.5">Start a new application</p>
-        </Link>
-        <Link
-          href="/app/documents"
-          className="rounded-lg border border-line bg-surface p-5 hover:border-blue-500/30 hover:-translate-y-0.5
-            transition-[transform,border-color] shadow-sm"
-        >
-          <DocumentsIcon className="size-6 text-blue-500 mb-3" />
-          <p className="text-body font-semibold text-ink">Documents</p>
-          <p className="text-caption text-slate-600 mt-0.5">Upload or check status</p>
-        </Link>
+      <div className="grid grid-cols-2 gap-4 mb-10 sm:grid-cols-3 lg:grid-cols-5">
+        {QUICK_ACTIONS.map(({ href, label, description, Icon, badgeClass }) => (
+          <Link
+            key={href}
+            href={href}
+            className="rounded-xl border border-line bg-surface p-6 hover:border-blue-500/30 hover:-translate-y-0.5
+              transition-[transform,border-color] shadow-sm"
+          >
+            <span className={`mb-4 flex size-14 items-center justify-center rounded-full ${badgeClass}`}>
+              <Icon className="size-6" />
+            </span>
+            <p className="text-h3 font-semibold text-ink">{label}</p>
+            <p className="text-body text-slate-600 mt-1">{description}</p>
+          </Link>
+        ))}
       </div>
 
       <div className="flex items-center justify-between mb-3">
