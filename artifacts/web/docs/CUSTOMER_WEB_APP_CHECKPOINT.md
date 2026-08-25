@@ -774,3 +774,73 @@ Triggered the required production redeploy (`vercel redeploy <deployment-id> --t
 **PASS.**
 
 The production Firebase configuration gap is fixed, verified live, and did not require any code, CSP, CORS, or Firebase Console change — exactly as scoped. The Customer Web App's Google Sign-In entry point is now functional in production. The one pre-existing, disclosed limitation from §24.8 (mobile/tablet visual verification, blocked by a tooling limitation across 5+ attempts) remains open and unrelated to this fix — it was not re-attempted this part of the session. `docs/DEPLOYMENT.md`'s staleness (§25.1) is a known follow-up, not a blocker: the actual fix was sourced correctly from `.env.example`/`.env.local`, not from the stale doc.
+
+---
+
+## 26. DASHBOARD UI OVERHAUL — desktop width, hero carousel, quick actions, hover (2026-08-25/26, final day)
+
+**Mandate**: the production dashboard (as deployed, pre-this-work) looked like a narrow centered "pamphlet" on a real desktop screen, and the hero carousel didn't read as the reference's large promotional banner. This section covers the full correction, done in explicit iterative passes against real user feedback on the **real authenticated `/app` dashboard** (not a scratch page — the user completed Google Sign-In manually once, after which the session stayed live across the rest of this work).
+
+### 26.1 What changed (4 files, cumulative across this whole initiative)
+
+- **`components/app/AppShell.tsx`** — the shared `/app/**` content container went from `max-w-3xl` (768px) to `max-w-[1680px]`, with reduced side padding at large breakpoints so the wider cap actually gets used. **Load-bearing fix included**: the sidebar grid's content column needed `min-w-0` — CSS Grid items default to `min-width: auto`, so without it the column refused to shrink below the hero carousel's intrinsic un-scrolled width and the whole page grew a horizontal scrollbar. This one class is unconditional (no breakpoint prefix), so the overflow protection holds at every viewport width, including mobile.
+- **`components/app/LoanCategoryHero.tsx`** — full visual rework, iterated three times against real feedback:
+  1. First pass: multiple cards visible at once (was one huge card per screen), large bottom-anchored artwork (92%×58%, was a small corner glyph), icon-badge-above-title composition matching the reference image, added prev/next arrow buttons. Scroll math rewritten from "one card = one page" to measuring real per-card width via DOM refs (`getStep()`), since several cards are now visible simultaneously.
+  2. User feedback ("too large, dominates the screen") → card width/height reduced ~20% (`w-48..xl:w-80` → `w-36..xl:w-64`), padding tightened one step.
+  3. Hover interaction added: `hover:-translate-y-2 hover:scale-[1.025] hover:shadow-[var(--card-shadow-hover)]`, 200ms ease-out, using CSS custom properties (`--card-shadow`/`--card-shadow-hover`) instead of the old inline-style `boxShadow` specifically so a class-based `:hover` rule could override it (inline styles otherwise always beat classes in CSS specificity). Verified in the compiled production CSS that Tailwind v4 auto-wraps `hover:` in `@media (hover: hover)` — confirmed touch devices cannot get a stuck hover state, without needing any extra work.
+  - Auto-advance, dots, drag/swipe, deep-linking (`router.push` call), and the eligibility calculation were never touched — same code as before this initiative started.
+- **`app/app/page.tsx`** — quick-actions row expanded from 2 cards to 5 (New Application / My Applications / Upload Documents / Update Profile / Notifications, all pre-existing routes, zero new logic), responsive grid (`grid-cols-2 sm:grid-cols-3 lg:grid-cols-5`), bigger padding/badges/type matching the wider container.
+- **`components/app/icons.tsx`** — one new `PlusIcon` (simple two-line SVG, same `Icon` wrapper pattern as every other icon in this file) for the "New Application" quick-action.
+
+### 26.2 Final verification session — real authenticated Chrome, not a scratch page
+
+Per explicit instruction this session, all verification below was done by signing into the real `/app` dashboard (the user completed the Google popup manually once; the session then stayed live across the rest of the work):
+
+- **Hero hover**: confirmed via exact computed styles on a real hovered card (`translate: 0px -8px`, `scale: 1.025`, category-tinted `boxShadow` at the stronger hover alpha) — not just a screenshot, since an 8px shift is subtle in a static image. Moved the pointer across Home → Business → Vehicle and confirmed only the currently-hovered card ever carries the lift, previous card returns cleanly.
+- **All 6 categories** reachable via arrows and drag, correct real eligibility amounts computed from the signed-in test account's actual profile/application data.
+- **Deep-link**: clicking a card navigated to `/app/applications/new?categoryId=...`, landing directly on wizard step 1, category picker skipped.
+- **Quick actions**: "My Applications" click confirmed navigating to `/app/applications`.
+- **All 4 secondary pages** (`/app/applications`, `/app/documents`, `/app/profile`, `/app/notifications`) checked at the new wider layout — none awkwardly stretched.
+- **Logout/login protection**: "Sign out" redirected cleanly to `/app/login`; a subsequent unauthenticated visit to `/app` also redirected to `/app/login`.
+- **No console/CSP errors**, **no horizontal page overflow** (`document.documentElement.scrollWidth === clientWidth`, checked via JS) at any point during this pass.
+
+### 26.3 Mobile/tablet viewport — three independent, genuinely different attempts this session, all conclusively blocked
+
+This is now the most rigorous attempt across the whole initiative (prior sessions tried only the one `resize_window` tool call and stopped there). This session tried three structurally different mechanisms:
+
+1. **`resize_window` MCP tool** — reports success, `window.innerWidth` unchanged (1600px, same as every prior session's finding).
+2. **Direct OS-level Win32 API manipulation** — used PowerShell + `user32.dll` P/Invoke (`GetWindowRect`, `IsZoomed`, `ShowWindow(SW_RESTORE)`, `SetWindowPos`) to find the actual Chrome window (confirmed it was maximized, 1616×868) and force-resize it to 516×900 outer bounds — **confirmed via a follow-up `GetWindowRect` that the OS window genuinely changed size** — yet `window.innerWidth` inside the automated tab still reported 1600px, completely unaffected.
+3. **A brand-new tab**, resized *before* navigating to the app at all, in case a fresh CDP target behaved differently — same result, `innerWidth: 1600` regardless.
+
+**Conclusion**: this automation session's browser tabs render at a fixed virtual viewport, structurally decoupled from the real OS window — not a bug in any single tool, not something fixable by retrying, and not something any further technique available in this environment can work around. The Chrome window was restored to maximized afterward.
+
+**Fallback — rigorous code-level audit** (cited exact source lines, not "uses relative units"):
+- Hero track (`LoanCategoryHero.tsx`): `flex gap-4 overflow-x-auto snap-x snap-mandatory` — `flex-col` appears nowhere in the component, at any breakpoint, so cards are structurally incapable of stacking vertically regardless of viewport.
+- Card base size (no breakpoint prefix, i.e. mobile-first default): `aspect-[9/20] w-36` = 144px wide / 320px tall — correctly small, not "unnecessarily huge vertically."
+- Arrows: `hidden ... sm:flex` — **do not render at all below 640px**, so they structurally cannot cover card content on mobile.
+- Title/description: both `line-clamp-2` unconditionally — cannot overflow or overlap at any card width.
+- Eligible amount: `useShrinkToFit` measures actual rendered pixel widths at runtime and scales down to fit — a runtime mechanism, not a static assumption, correct at any width including 144px mobile cards.
+- Artwork: `h-[58%] w-[92%]` — percentage-based, scales proportionally with the card at any size.
+- AppShell's `min-w-0` overflow fix (§26.1) has no breakpoint prefix — active at every width including mobile.
+- Sidebar (`hidden md:flex`) / `MobileAppNav` split is pre-existing code, untouched by this initiative.
+- Quick actions grid is `grid-cols-2` at the base (mobile) breakpoint — 2 per row, not the desktop 5-column layout forced onto a phone.
+
+This is disclosed as a genuine, unresolved verification gap — high code-level confidence, not visual proof. **Recommendation for whoever picks this up next**: check `localhost:3000/app` on an actual phone, or from a machine/session where Chrome DevTools' device toolbar is directly usable (not through this automation layer).
+
+### 26.4 Verification suite (final, this section's changes)
+
+| Check | Result |
+|---|---|
+| `pnpm run typecheck` | ✅ exit 0 |
+| `pnpm run lint` | ✅ exit 0 |
+| `pnpm run audit` | ✅ 103 passed · 2 advisory · 0 failed — same baseline as every prior session |
+| `next build --webpack` | ✅ clean production build |
+| Console/CSP errors | ✅ none, real authenticated session |
+| Horizontal page overflow | ✅ none, real authenticated session |
+
+### 26.5 Explicit statements
+
+- **No business logic touched**: eligibility calculation, API calls, authentication, applications, documents, profile, notifications, backend, CORS, Firebase, and production infrastructure were all left exactly as they were — this section is UI/layout only, confirmed by the diff (4 files, all `/app/**` presentation components).
+- **Desktop design not redesigned again** after the user's approval — only the two explicitly-requested adjustments (hero size-down, then hover) were made this session; the final visual review found no defect requiring further change.
+- **Mobile verification remains the one open, disclosed gap** — not for lack of trying (§26.3), and not blocking the rest of this work per the user's own instruction to fix only genuine blockers and otherwise finish.
+- **Both local dev servers stopped** at the end of this section's work.
