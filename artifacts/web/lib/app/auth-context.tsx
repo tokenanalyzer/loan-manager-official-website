@@ -11,8 +11,10 @@ import {
 } from "react";
 import {
   GoogleAuthProvider,
+  getRedirectResult,
   onIdTokenChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut as firebaseSignOut,
   type User,
 } from "firebase/auth";
@@ -65,6 +67,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setProfile(null);
           setLoading(false);
         }
+      });
+      // Picks up the outcome of the signInWithRedirect fallback below (see
+      // signInWithGoogle) after the browser navigates back from Google.
+      // onIdTokenChanged above already fires once Firebase processes a
+      // successful redirect on its own; this call exists so a *failed*
+      // redirect surfaces its error too, instead of just silently landing
+      // back on the login page with no explanation.
+      void getRedirectResult(auth).catch((err) => {
+        setAuthError(err instanceof Error ? err.message : "Sign-in failed.");
       });
     };
     start();
@@ -121,10 +132,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firebaseUser]);
 
+  /**
+   * Popup first — it's the better UX (no full-page navigation) and works
+   * for most browsers/sessions. Falls back to a full-page redirect only
+   * for the specific error codes that mean the *popup mechanism itself*
+   * failed rather than the user declining: `auth/internal-error` (seen in
+   * production — Firebase's popup flow hands off to a hidden iframe on
+   * `authDomain` via postMessage, which a browser blocking third-party
+   * storage/cookies for that cross-origin iframe breaks, and the SDK
+   * surfaces that breakage as this generic code) and `auth/popup-blocked`
+   * (an actual popup blocker). Deliberately excludes
+   * `auth/popup-closed-by-user` / `auth/cancelled-popup-request` — those
+   * mean the user closed it themselves, and silently redirecting instead
+   * would just reopen the flow they just dismissed.
+   */
   const signInWithGoogle = useCallback(async () => {
     const auth = getFirebaseAuth();
-    await signInWithPopup(auth, new GoogleAuthProvider());
-    // firebaseUser updates via onIdTokenChanged; the session-sync effect above takes it from there.
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      // firebaseUser updates via onIdTokenChanged; the session-sync effect above takes it from there.
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (code === "auth/internal-error" || code === "auth/popup-blocked") {
+        await signInWithRedirect(auth, provider);
+        return;
+      }
+      throw err;
+    }
   }, []);
 
   const signOut = useCallback(async () => {
