@@ -725,3 +725,52 @@ Every item that was genuinely verifiable from this environment is now verified g
 **One remaining limitation, disclosed and not fixable from this environment**: mobile/tablet visual verification of the hero carousel (and, by extension, the rest of `/app/**`) has never been confirmed with an actual narrow-viewport screenshot, across **5 separate attempts in 4 sessions** (§19.4, §21.1, §22.2, §23.3, and one more attempt this session's browser tooling check). `resize_window` reports success but never actually changes `window.innerWidth`; `window.resizeTo()` is correctly blocked by the browser for a non-popup window (expected behavior, not a bug in this app). Code-level review is strong circumstantial evidence it's fine — every relevant component (`StepGrid`, `LoanCategoryHero`'s track and cards, the Profile save button) uses only relative units and breakpoint classes, with no fixed pixel widths found anywhere in the changed surface — but **this is not the same as having seen it render correctly on an actual narrow viewport**. This is the one item that needs a human with a real device (or a properly working responsive-design tool) before final sign-off, not a code fix.
 
 **Recommendation**: safe to push these commits and proceed toward deployment. Do the mobile-viewport check (real device, or a browser/devtools session outside this automation environment) as the last manual gate before or shortly after the Customer Web App goes live — it is the only unverified surface left, and it's a verification gap, not a known or suspected defect.
+
+---
+
+## 25. PRODUCTION DEPLOYMENT — happened automatically, then fixed (2026-08-25, later still)
+
+**Correction to §24's assumption**: the 12 commits were pushed to `origin/main` with explicit approval. What was not anticipated at push time: this repo's Vercel project has **Git-integration auto-deploy on push to `main`** already configured (`docs/DEPLOYMENT.md §1.4`) — the push itself triggered an automatic production deployment. This was discovered, not caused, during this part of the session — no `vercel deploy`/`vercel --prod` command was ever run manually to initiate it.
+
+### 25.1 What was found on inspection
+
+Read-only investigation (`vercel ls`, `vercel inspect`, live `curl`) confirmed:
+- A Production deployment (`dpl_9Z98MvVo1iz8DYrnwVy26HBxSbWj`) went live ~2h before this was noticed, aliased to `https://loanmanagerapp.com`, containing this session's 12 pushed commits.
+- **`https://loanmanagerapp.com/app/login` was rendering "Sign-in unavailable"** — a real, live production defect. Root cause: Vercel's Production environment had only one variable configured (`COMPANY_CIN`) — none of the 6 `NEXT_PUBLIC_FIREBASE_*` variables `lib/app/firebase-client.ts` requires existed there. `isFirebaseConfigured()` correctly returned `false`, and `app/app/login/page.tsx` correctly degraded to the "Sign-in unavailable" message rather than crashing — a safe failure mode, but the feature was fully dead.
+- No customer data was exposed by this: `useAuthGuard` correctly client-redirects every `/app/**` page when `firebaseUser` never populates, confirmed live (`/app/profile` → `/app/login`). The marketing site (everything outside `/app/**`) was unaffected throughout.
+- Established deployment mechanism confirmed: Vercel, project `loan-manager-official-website` under org `adil-husains-projects`, `vercel.json` declaring `"framework": "nextjs"`, Vercel's zero-config Next.js + pnpm build (auto-detected via `pnpm-lock.yaml`), Git push-to-`main` triggers a new build+deploy. `docs/DEPLOYMENT.md` is the project's own deployment doc but is stale — it only documents the marketing site's server-side `FIREBASE_PROJECT_ID`/`_CLIENT_EMAIL`/`_PRIVATE_KEY` vars (optional, per `.env.example` — enquiry-form-only, degrades to a WhatsApp/phone fallback when unset) and has no section at all for the Customer Web App's client-side `NEXT_PUBLIC_FIREBASE_*`/`NEXT_PUBLIC_API_BASE_URL` vars. `.env.example` (in-repo, current) is the accurate source of truth for what the Customer Web App actually needs. **Not updated this session** — flagged as a follow-up, out of scope for the specific fix requested.
+
+### 25.2 The fix
+
+Read `artifacts/web/.env.example` and the local `artifacts/web/.env.local` (the exact file used throughout this initiative's local E2E testing) to identify the 6 required variable names and confirm, without printing any value:
+- All 6 names present and non-empty in `.env.local`, matching `.env.example`'s declared set exactly.
+- `.env.local`'s own header: *"Copied from `apps/admin-panel/.env` (main `loan-manager` repo) on 2026-08-21 — same `loan-manager-india` Firebase Web App registration."* — confirmed `NEXT_PUBLIC_FIREBASE_PROJECT_ID` literally equals `loan-manager-india` (a project identifier, not a secret, safe to state). Same config already proven working end-to-end in every local Google Sign-In test this initiative ran.
+
+Added all 6 to **Vercel Production only** (`vercel env add <NAME> production --project loan-manager-official-website`, value piped from the local file at runtime — the literal value never appeared in any command text or tool output). `COMPANY_CIN` untouched. No server-side Firebase Admin credentials added. No CSP, CORS, Firebase Console, or application code changes.
+
+Triggered the required production redeploy (`vercel redeploy <deployment-id> --target production`) — necessary because `NEXT_PUBLIC_*` values are inlined into the client bundle at *build* time, so adding the env var alone doesn't retroactively affect an already-built deployment. New deployment (`loan-manager-official-website-5mmccjlsq`) built and aliased to `https://loanmanagerapp.com` in 56s.
+
+### 25.3 Live verification (no real customer login performed, per explicit instruction)
+
+| Check | Result |
+|---|---|
+| `/app/login` renders the Google Sign-In button, not "Sign-in unavailable" | ✅ confirmed via live `curl` (string absent) and a real browser screenshot (button visible) |
+| No CSP errors | ✅ browser console: zero messages of any kind on page load |
+| No Firebase configuration errors | ✅ same console check; `isFirebaseConfigured()`'s effect (the "Sign-in unavailable" branch) did not fire |
+| Production API points to `https://api.loanmanagerapp.com/api` | ✅ CSP `connect-src` still contains `https://api.loanmanagerapp.com`, no `localhost`, unchanged from the pre-fix deployment |
+| `/app/**` auth protection still works | ✅ live: navigating to `/app/profile` with no session client-redirects to `/app/login`, confirmed via the browser tab's own URL after navigation |
+| Real customer login | **Deliberately not attempted** — the "Continue with Google" button was confirmed present and clickable-looking via screenshot only; it was never clicked, specifically to avoid the risk of this session's browser (which has a real, cached Google session from earlier local testing) auto-completing a genuine sign-in against production, per explicit instruction not to complete a real login without being asked |
+
+### 25.4 Explicit statements
+
+- **Vercel Production environment**: 6 `NEXT_PUBLIC_FIREBASE_*` variables added (Production scope only — confirmed via `vercel env ls`, not present in Preview or Development). `COMPANY_CIN` confirmed unchanged (still Sensitive, still scoped to Preview+Production, still 21+ days old).
+- **No secret/private values were printed anywhere in this session's output** — all verification was done via redacted `grep`, existence/non-empty checks, and a single safe factual confirmation (`NEXT_PUBLIC_FIREBASE_PROJECT_ID` = `loan-manager-india`, a public project identifier).
+- **No application code changed.** No CSP, CORS, or Firebase Console changes. No server-side Firebase Admin credentials touched or added.
+- **One production action beyond the env vars**: the redeploy itself (`vercel redeploy ... --target production`), explicitly requested ("Trigger the required Vercel production redeploy").
+- **No real customer login completed.**
+
+### 25.5 FINAL PASS/FAIL
+
+**PASS.**
+
+The production Firebase configuration gap is fixed, verified live, and did not require any code, CSP, CORS, or Firebase Console change — exactly as scoped. The Customer Web App's Google Sign-In entry point is now functional in production. The one pre-existing, disclosed limitation from §24.8 (mobile/tablet visual verification, blocked by a tooling limitation across 5+ attempts) remains open and unrelated to this fix — it was not re-attempted this part of the session. `docs/DEPLOYMENT.md`'s staleness (§25.1) is a known follow-up, not a blocker: the actual fix was sourced correctly from `.env.example`/`.env.local`, not from the stale doc.
