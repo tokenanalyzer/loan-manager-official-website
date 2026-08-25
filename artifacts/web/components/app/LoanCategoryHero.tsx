@@ -12,6 +12,7 @@ import {
   CategoryEducationIcon,
   CategoryVehicleIcon,
   CategoryPropertyIcon,
+  ChevronLeftIcon,
 } from "@/components/app/icons";
 import {
   PersonWithPhoneArt,
@@ -152,48 +153,51 @@ function HeroCard({
     <button
       type="button"
       onClick={onOpen}
-      className="relative h-48 w-full shrink-0 snap-center overflow-hidden rounded-[22px] text-left
-        transition-transform active:scale-[0.98]"
-      style={{
-        backgroundImage: `linear-gradient(135deg, ${g1}, ${g2}, ${g3})`,
-        boxShadow: `0 12px 24px 0 ${hexToRgba(g2, 0.32)}`,
-      }}
+      className="relative aspect-[9/20] w-36 shrink-0 snap-center overflow-hidden rounded-[22px] text-left
+        shadow-[var(--card-shadow)] transition-[transform,box-shadow] duration-200 ease-out
+        active:scale-[0.98] sm:w-44 md:w-52 lg:w-60 xl:w-64
+        hover:-translate-y-2 hover:scale-[1.025] hover:shadow-[var(--card-shadow-hover)]"
+      style={
+        {
+          backgroundImage: `linear-gradient(135deg, ${g1}, ${g2}, ${g3})`,
+          "--card-shadow": `0 12px 24px 0 ${hexToRgba(g2, 0.32)}`,
+          "--card-shadow-hover": `0 22px 40px 0 ${hexToRgba(g2, 0.45)}`,
+        } as React.CSSProperties
+      }
     >
-      {/* Illustration sits behind the scrim, in the card's lower-right —
-          same layering as Flutter's art-painter-then-scrim-then-content
-          stack in PremiumLoanCard. */}
-      <Art className="pointer-events-none absolute -bottom-2 -right-2 h-[78%] w-[62%] opacity-95" />
+      {/* Illustration sits behind the scrim, filling most of the card's
+          lower half — the large, board-like composition the reference
+          design uses (not a small corner glyph). Same layering as
+          Flutter's art-painter-then-scrim-then-content stack in
+          PremiumLoanCard, just given far more room to read. */}
+      <Art className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[58%] w-[92%] opacity-95" />
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: "linear-gradient(to bottom, transparent 35%, rgba(0,0,0,0.28) 100%)" }}
+        style={{ background: "linear-gradient(to bottom, transparent 32%, rgba(0,0,0,0.32) 100%)" }}
       />
-      <div className="relative flex h-full flex-col p-5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="flex shrink-0 size-8 items-center justify-center rounded-full border border-white/40
-              bg-white/20 backdrop-blur-md"
-          >
-            <Icon className="size-4 text-white" />
-          </span>
-          <p className="min-w-0 truncate text-body font-semibold text-white">{category.name}</p>
-        </div>
-        <p className="mb-2 mt-1 max-w-[66%] text-caption leading-snug text-white/70 line-clamp-2">
-          {category.description}
-        </p>
+      <div className="relative flex h-full flex-col p-4 sm:p-5">
+        <span
+          className="flex shrink-0 size-12 items-center justify-center self-start rounded-full border
+            border-white/40 bg-white/20 backdrop-blur-md sm:size-14"
+        >
+          <Icon className="size-5 text-white sm:size-6" />
+        </span>
+        <p className="mt-3 text-h3 font-bold leading-snug text-white line-clamp-2 sm:mt-4">{category.name}</p>
+        <p className="mt-1.5 text-body leading-snug text-white/75 line-clamp-2">{category.description}</p>
         <div className="mt-auto">
           {eligibleAmount != null ? (
             <>
-              <p className="mb-0.5 text-caption text-white/70">Eligible up to</p>
-              <div ref={containerRef} className="relative mb-1 max-w-[66%] overflow-hidden">
+              <p className="mb-1 text-body text-white/75">Eligible up to</p>
+              <div ref={containerRef} className="relative mb-1 w-full overflow-hidden">
                 <span
                   ref={measureRef}
                   aria-hidden
-                  className="invisible absolute whitespace-nowrap text-h3 font-bold"
+                  className="invisible absolute whitespace-nowrap text-h2 font-bold"
                 >
                   {finalAmountText}
                 </span>
                 <p
-                  className="inline-block origin-left whitespace-nowrap text-h3 font-bold text-white"
+                  className="inline-block origin-left whitespace-nowrap text-h2 font-bold text-white"
                   style={{ transform: `scale(${scale})` }}
                 >
                   {inr(animatedAmount)}
@@ -201,7 +205,7 @@ function HeroCard({
               </div>
             </>
           ) : (
-            <p className="mb-1 max-w-[66%] text-body text-white">Add your income to see your eligibility</p>
+            <p className="mb-1 text-body text-white">Add your income to see your eligibility</p>
           )}
         </div>
       </div>
@@ -218,6 +222,7 @@ export function LoanCategoryHero({
 }) {
   const router = useRouter();
   const trackRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [index, setIndex] = useState(0);
   // Continuous (fractional) scroll position in card-widths — drives the
   // per-card depth-scale below every animation frame while scrolling,
@@ -233,11 +238,28 @@ export function LoanCategoryHero({
   const monthlyIncome = Number(customerProfile?.monthlyIncome ?? 0);
   const existingMonthlyEmi = applications.reduce((sum, a) => sum + (a.loan?.monthlyInstallment ?? 0), 0);
 
-  const scrollToIndex = useCallback((i: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+  // One "step" is one card's width plus the gap to its neighbor —
+  // measured from the actual laid-out DOM (`offsetLeft` deltas) rather
+  // than assumed, since cards are now a fixed responsive width (several
+  // visible at once on desktop) instead of always exactly one track-width
+  // each. Re-measured on every call, so it stays correct across
+  // breakpoints/resizes without a separate resize listener.
+  const getStep = useCallback(() => {
+    const a = cardRefs.current[0];
+    const b = cardRefs.current[1];
+    if (a && b) return b.offsetLeft - a.offsetLeft;
+    return a?.offsetWidth ?? 0;
   }, []);
+
+  const scrollToIndex = useCallback(
+    (i: number) => {
+      const track = trackRef.current;
+      const step = getStep();
+      if (!track || !step) return;
+      track.scrollTo({ left: i * step, behavior: "smooth" });
+    },
+    [getStep],
+  );
 
   // Auto-advance, created once — mirrors Flutter's Timer.periodic in initState:
   // a fixed-period timer whose target is recomputed from the *current* index
@@ -264,8 +286,9 @@ export function LoanCategoryHero({
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        if (!track.clientWidth) return;
-        const p = track.scrollLeft / track.clientWidth;
+        const step = getStep();
+        if (!step) return;
+        const p = track.scrollLeft / step;
         setProgress(p);
         const i = Math.round(p);
         setIndex((prev) => (prev !== i ? i : prev));
@@ -276,7 +299,7 @@ export function LoanCategoryHero({
       track.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [getStep]);
 
   // Click-and-drag for desktop mouse users — touch already gets native
   // momentum scrolling via scroll-snap, so this only engages for mouse
@@ -319,8 +342,9 @@ export function LoanCategoryHero({
     const endDrag = (e: PointerEvent) => {
       if (!draggingRef.current) return;
       draggingRef.current = false;
-      if (track.clientWidth) {
-        const i = Math.round(track.scrollLeft / track.clientWidth);
+      const step = getStep();
+      if (step) {
+        const i = Math.round(track.scrollLeft / step);
         scrollToIndex(i);
         setIndex(i);
       }
@@ -340,40 +364,73 @@ export function LoanCategoryHero({
       track.removeEventListener("pointerup", endDrag);
       track.removeEventListener("pointercancel", endDrag);
     };
-  }, [scrollToIndex]);
+  }, [scrollToIndex, getStep]);
+
+  const goPrev = () => scrollToIndex((index - 1 + LOAN_CATEGORIES.length) % LOAN_CATEGORIES.length);
+  const goNext = () => scrollToIndex((index + 1) % LOAN_CATEGORIES.length);
 
   return (
     <div className="mb-8">
-      <div
-        ref={trackRef}
-        className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth rounded-[22px]
-          [&::-webkit-scrollbar]:hidden"
-        style={{ scrollbarWidth: "none" }}
-      >
-        {LOAN_CATEGORIES.map((category, i) => {
-          // Mirrors Flutter's `Transform.scale(scale: 1 - distance.abs() * 0.06)`
-          // in `_LoanCategoryHero`'s `AnimatedBuilder` — the focused card sits at
-          // scale 1, neighbors shrink slightly as they cross during a transition.
-          const distance = Math.min(Math.abs(progress - i), 1);
-          const depthScale = 1 - distance * 0.06;
-          return (
-            <div
-              key={category.id}
-              className="w-full shrink-0 snap-center"
-              style={{ transform: `scale(${depthScale})` }}
-            >
-              <HeroCard
-                category={category}
-                eligibleAmount={eligibleAmountFor(category.id, monthlyIncome, existingMonthlyEmi)}
-                onOpen={() => {
-                  // A drag that moved the track shouldn't also register as a tap.
-                  if (dragDistanceRef.current > 5) return;
-                  router.push(`/app/applications/new?categoryId=${category.id}`);
+      <div className="relative">
+        <div
+          ref={trackRef}
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth
+            [&::-webkit-scrollbar]:hidden"
+          style={{ scrollbarWidth: "none" }}
+        >
+          {LOAN_CATEGORIES.map((category, i) => {
+            // Mirrors Flutter's `Transform.scale(scale: 1 - distance.abs() * 0.06)`
+            // in `_LoanCategoryHero`'s `AnimatedBuilder` — the focused card sits at
+            // scale 1, neighbors shrink slightly as they cross during a transition.
+            const distance = Math.min(Math.abs(progress - i), 1);
+            const depthScale = 1 - distance * 0.06;
+            return (
+              <div
+                key={category.id}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
                 }}
-              />
-            </div>
-          );
-        })}
+                className="shrink-0 snap-center"
+                style={{ transform: `scale(${depthScale})` }}
+              >
+                <HeroCard
+                  category={category}
+                  eligibleAmount={eligibleAmountFor(category.id, monthlyIncome, existingMonthlyEmi)}
+                  onOpen={() => {
+                    // A drag that moved the track shouldn't also register as a tap.
+                    if (dragDistanceRef.current > 5) return;
+                    router.push(`/app/applications/new?categoryId=${category.id}`);
+                  }}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Prev/next — a supplementary desktop affordance alongside drag/swipe,
+            matching the reference dashboard's paired circular arrow buttons.
+            Hidden below `sm` where the row shows one card at a time and swipe
+            is the primary interaction. Wraps like auto-advance does. */}
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label="Previous category"
+          className="absolute left-0 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 size-11 items-center
+            justify-center rounded-full border border-line bg-surface text-ink shadow-md
+            transition-colors hover:bg-ink/[0.045] sm:flex"
+        >
+          <ChevronLeftIcon className="size-5" />
+        </button>
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label="Next category"
+          className="absolute right-0 top-1/2 hidden translate-x-1/2 -translate-y-1/2 size-11 items-center
+            justify-center rounded-full border border-line bg-surface text-ink shadow-md
+            transition-colors hover:bg-ink/[0.045] sm:flex"
+        >
+          <ChevronLeftIcon className="size-5 rotate-180" />
+        </button>
       </div>
       <div className="mt-3 flex justify-center gap-1.5">
         {LOAN_CATEGORIES.map((category, i) => (
