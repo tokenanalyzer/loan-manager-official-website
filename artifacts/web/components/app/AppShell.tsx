@@ -75,7 +75,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex flex-col min-h-svh">
+      {/* min-w-0 is load-bearing: a CSS grid item defaults to min-width: auto,
+          so without it this column refuses to shrink below the intrinsic
+          width of its widest descendant (the hero carousel's un-scrolled
+          track) and the whole page grows a horizontal scrollbar instead of
+          the carousel scrolling within its own bounds. */}
+      <div className="flex min-w-0 flex-col min-h-svh">
         <header
           className="md:hidden sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line
             bg-surface/95 backdrop-blur px-4 py-3.5"
@@ -99,8 +104,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </header>
 
-        <main id="main" className="flex-1 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-8">
-          <div className="mx-auto w-full max-w-3xl">{children}</div>
+        <main id="main" className="flex-1 px-4 py-6 pb-24 md:px-6 md:py-8 md:pb-8 lg:px-8 xl:px-10">
+          <div className="mx-auto w-full max-w-[1680px]">{children}</div>
         </main>
 
         <MobileAppNav />
