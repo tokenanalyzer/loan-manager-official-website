@@ -914,3 +914,56 @@ This session's browser automation viewport is fixed at 1600×~830 regardless of 
 - **One real bug was found and fixed as part of this work** (§27.2, the header word-break/overflow), disclosed in full rather than papered over — this is the "fix small/safe genuine blockers, don't leave known integration bugs" case from the governing instructions, not scope creep.
 - **Two verification gaps remain, both disclosed, neither a regression**: real Google Sign-In popup completion (§27.4, pre-existing automation limitation) and genuine mobile-viewport visual proof (§27.5, pre-existing automation limitation, first documented in §26.3).
 - **Both local dev servers stopped** at the end of this section's work.
+
+---
+
+## 28. PRODUCTION GOOGLE SIGN-IN FIX + FLUTTER-APK-STYLE MOBILE SHELL (2026-08-25, final day)
+
+### 28.1 Production auth bug — `auth/internal-error` on Google Sign-In (commit `96fef6f`)
+
+Customers hit `Firebase: Error (auth/internal-error)` clicking "Continue with Google" on `https://loanmanagerapp.com/app/login` — a real production blocker, reproduced live.
+
+**Systematically ruled out** (not guessed): Firebase Auth's `authorizedDomains` correctly lists `loanmanagerapp.com` and `www.loanmanagerapp.com`; the Google provider is enabled with a valid OAuth client id/secret; CSP already allows `identitytoolkit.googleapis.com`, `securetoken.googleapis.com`, `apis.google.com`, and the Firebase auth-handler domain; no COOP header is blocking the popup; the deployed bundle's embedded API key (extracted directly from the live production JS and compared byte-for-byte) matches the project's actual, unrestricted "Browser key" in GCP. A live reproduction attempt on production also **succeeded outright** on the first try — proving the wiring is fundamentally correct and the failure is intermittent, not a fixed misconfiguration.
+
+That signature — `signInWithPopup`, a custom domain, intermittent `auth/internal-error` — matches Firebase's own documented failure mode for browsers blocking third-party storage/cookies for the popup's cross-origin handshake with the `authDomain` iframe (`loan-manager-india.firebaseapp.com`).
+
+**Fix** (`lib/app/auth-context.tsx`, frontend code only): `signInWithGoogle` tries the popup first (unchanged for every session where it already works) and falls back to `signInWithRedirect` only for `auth/internal-error` and `auth/popup-blocked` — the two codes meaning the popup mechanism itself failed, not the user declining (`auth/popup-closed-by-user` is deliberately left alone). Added `getRedirectResult()` alongside the existing `onIdTokenChanged` listener so a failed redirect surfaces an error instead of silently landing back on login.
+
+No Firebase Console, credential, CSP, or backend change of any kind. Verified end-to-end on production post-deploy: sign in → dashboard with real data → sign out → sign in again → dashboard again, no console errors, CORS preflights succeed.
+
+### 28.2 Flutter-APK-style mobile shell (commits `d29de81`, `0954b55`)
+
+A later, separate instruction corrected the mobile scope: not a generic responsive shrink of the desktop UI, but the Customer Web App's mobile presentation matching the **existing Flutter APK's actual mobile screens** as closely as practical — desktop left completely untouched.
+
+Studied the real Flutter source first (`apps/customer-app/lib/core/navigation/app_shell.dart`, `lib/features/home/home_screen.dart`, `lib/core/constants/category_style.dart`, `lib/core/widgets/premium_loan_card.dart`) rather than inventing a mobile design, then implemented against it:
+
+- **`components/app/AppNav.tsx`** — `MobileAppNav` now uses Flutter's own 4-tab set (Home / Loans / Documents / Profile — `MOBILE_ITEMS`), replacing the previous 5-tab bar that included Notifications as its own tab. `DesktopAppNav` (`ITEMS`, still 5 items) is untouched.
+- **`components/app/icons.tsx`** — added `HomeTabIcon`, a literal house glyph matching Flutter's Home tab icon (the desktop sidebar keeps its own `DashboardIcon` grid glyph).
+- **`components/app/AppShell.tsx`** — added a notifications bell to the mobile-only sticky header. Disclosed deviation: Flutter reaches Notifications via a bell in its Home screen's *own* header, not a global app bar (Flutter's `AppShell` has no top bar at all); this web shell has no per-screen header, so the bell lives in the shared shell header instead — same destination, different placement, not silently dropped.
+- **`components/app/MobileDashboard.tsx`** (new) — `MobileGreetingHeader` (avatar/initials + time-of-day greeting), `MobileStatRow` (3 compact chips), `MobileQuickApplyRow` (horizontal-scrolling loan categories with per-category tinted icons matching Flutter's `CategoryStyle` colors verbatim). Built entirely from data `app/app/page.tsx` already fetches — no new API calls. Flutter's stat row shows a backend-computed "profile strength" percentage the web doesn't have; that chip shows the customer's actual KYC status instead of inventing a scoring formula.
+- **`app/app/page.tsx`** — now renders two trees split on the `md` breakpoint. The desktop header and 5-card quick-actions grid are wrapped in `hidden md:block`/`hidden md:grid` and are otherwise byte-identical to before. The existing `LoanCategoryHero` (already Flutter-matched from an earlier session, per its own doc comment) is shared, unconditional, unchanged. The "Your applications" list stays shared across both breakpoints.
+
+**Not carried over**: Flutter's Recent Activity / Loans-for-you / Recent Documents / Lending Partners sections — would need new data-fetching this dashboard doesn't currently do, out of scope for a UI-only pass.
+
+### 28.3 LAN testing infrastructure (not committed — this section is process notes only)
+
+To let the user verify on a real Android phone before committing, a local backend (`apps/backend`, NestJS, port 3001, `BACKEND_HOST=0.0.0.0` already the default) and a local production-build frontend (`next build` with `NEXT_PUBLIC_API_BASE_URL` overridden to the LAN IP, `next start -p 3000`) were run bound to all interfaces. Confirmed via direct checks: backend DB-connected (a protected route returned `401`, not a connection error), CORS already wildcard-open in backend dev config, CSP automatically picked up the LAN backend origin (the `next.config.ts` comment about deriving `connect-src` from the API URL env var, rather than hardcoding it, worked exactly as designed), Windows Firewall already had an "Allow" inbound rule for Node.js on the machine's Private network profile.
+
+One real blocker: Firebase's `authorizedDomains` doesn't include IP addresses, so Google Sign-In from the LAN IP would fail with `auth/unauthorized-domain`. With explicit user permission, `192.168.1.6` was added to `authorizedDomains` temporarily (Identity Toolkit Admin API, additive — nothing else in the list touched) so the user could test the full authenticated mobile dashboard from their phone, not just the login page. **This is temporary local-testing configuration, not part of the committed change**, and should be removed from Firebase once testing is confirmed done.
+
+### 28.4 Verification suite
+
+| Check | Result |
+|---|---|
+| `pnpm run typecheck` | ✅ exit 0 |
+| `pnpm run lint` | ✅ exit 0 |
+| `pnpm run audit` | ✅ 103 passed · 2 advisory · 0 failed |
+| `next build --webpack` (production `NEXT_PUBLIC_API_BASE_URL`, not the LAN override) | ✅ clean |
+| Production auth fix, live end-to-end | ✅ sign in / sign out / sign in again / dashboard data / no console errors |
+| Mobile UI, live visual verification | **User-verified on their own Android phone via the LAN URL** — this session's browser automation cannot genuinely emulate a mobile viewport (established across §26.3 and §27.5), so mobile visual correctness is not separately claimed as automation-verified here |
+
+### 28.5 Explicit statements
+
+- **Auth fix and mobile shell were committed and pushed separately**, in the order requested: `96fef6f` (auth fix) first, then `d29de81` and `0954b55` (mobile shell/dashboard) as two logically-grouped commits. `96fef6f` was not modified, amended, or rebased by the later commits.
+- **No secrets committed** — `.env.local`/`.env` were never staged; the only credential-shaped value handled this session (a Google OAuth client secret, read from Firebase's Admin API purely to *confirm the Google provider is configured*) was never written to a file or committed, only observed and discarded.
+- **No backend, CSP, or CORS code changed.** The Firebase `authorizedDomains` addition in §28.3 is a live Console-level change (not a code commit) made with explicit permission, and is temporary/local-testing-scoped — it should be reverted once phone testing is done.
