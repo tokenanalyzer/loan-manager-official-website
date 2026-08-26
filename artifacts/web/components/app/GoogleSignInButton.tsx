@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useAuth } from "@/lib/app/auth-context";
+import { friendlyAuthErrorMessage, useAuth } from "@/lib/app/auth-context";
 
 /**
  * Google-only sign-in. Mirrors the old phone-OTP form's pending/error
@@ -21,7 +21,7 @@ export function GoogleSignInButton() {
     try {
       await signInWithGoogle();
     } catch (err) {
-      setFieldError(err instanceof Error ? err.message : "Could not sign in. Try again.");
+      setFieldError(friendlyAuthErrorMessage(err));
     } finally {
       setPending(false);
     }

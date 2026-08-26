@@ -22,6 +22,44 @@ import { getFirebaseAuth, isFirebaseConfigured } from "./firebase-client";
 import { createApiClient, type ApiClient } from "./api-client";
 import type { UserProfile } from "./types";
 
+/**
+ * True for a generic, *uncoded* network-transport failure — the browser's
+ * own `TypeError: Failed to fetch` / `NetworkError when attempting to fetch
+ * resource` / Safari's `Load failed`, thrown before Firebase's SDK gets far
+ * enough to wrap it into a coded `auth/network-request-failed`. Live-observed
+ * during this sign-in flow, not hypothetical. Only matched when there's no
+ * Firebase `.code` at all, so it never overrides a genuinely coded auth
+ * error (e.g. `auth/popup-closed-by-user`'s message never matches this
+ * pattern anyway, but the `.code` guard makes that structurally impossible
+ * rather than incidental).
+ */
+function isGenericNetworkFailure(err: unknown): boolean {
+  if (!(err instanceof Error) || (err as { code?: string }).code) return false;
+  return /failed to fetch|networkerror|load failed/i.test(err.message);
+}
+
+/**
+ * Firebase Auth errors carry a technical `.code` like
+ * `auth/network-request-failed` — never something a customer should see
+ * verbatim. Anything without an `auth/*` code (e.g. the backend's own
+ * `ApiError`) already carries a customer-facing message *unless* it's the
+ * generic uncoded network failure above, which is just as technical and
+ * gets the same friendly rewrite.
+ */
+export function friendlyAuthErrorMessage(err: unknown): string {
+  const code = (err as { code?: string })?.code;
+  if (typeof code === "string" && code.startsWith("auth/")) {
+    if (code === "auth/network-request-failed") {
+      return "Connection issue. Please try signing in again.";
+    }
+    return "Sign-in failed. Please try again.";
+  }
+  if (isGenericNetworkFailure(err)) {
+    return "Connection issue. Please try signing in again.";
+  }
+  return err instanceof Error ? err.message : "Sign-in failed.";
+}
+
 interface AuthContextValue {
   /** Firebase's own user object — null while signed out or still loading. */
   firebaseUser: User | null;
@@ -75,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // redirect surfaces its error too, instead of just silently landing
       // back on the login page with no explanation.
       void getRedirectResult(auth).catch((err) => {
-        setAuthError(err instanceof Error ? err.message : "Sign-in failed.");
+        setAuthError(friendlyAuthErrorMessage(err));
       });
     };
     start();
@@ -120,7 +158,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(p);
       } catch (err) {
         if (cancelled) return;
-        setAuthError(err instanceof Error ? err.message : "Sign-in failed.");
+        setAuthError(friendlyAuthErrorMessage(err));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -140,8 +178,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * production — Firebase's popup flow hands off to a hidden iframe on
    * `authDomain` via postMessage, which a browser blocking third-party
    * storage/cookies for that cross-origin iframe breaks, and the SDK
-   * surfaces that breakage as this generic code) and `auth/popup-blocked`
-   * (an actual popup blocker). Deliberately excludes
+   * surfaces that breakage as this generic code), `auth/popup-blocked`
+   * (an actual popup blocker), `auth/network-request-failed`, and a generic
+   * *uncoded* network-transport failure (`isGenericNetworkFailure` —
+   * `TypeError: Failed to fetch`/`NetworkError`/`Load failed`, thrown before
+   * Firebase's SDK gets far enough to wrap it into the coded version above)
+   * — all three mean the popup's own request to Google/Firebase's servers
+   * failed at the transport layer, a transient connectivity blip, not a
+   * config problem; a fresh full-page redirect is a reasonable one-shot
+   * retry since it doesn't depend on the same cross-window popup handshake.
+   * This fallback only ever fires once per click (it's not itself retried
+   * if the subsequent redirect's own `getRedirectResult` also fails — see
+   * that effect above, which only sets `authError`, never redirects again),
+   * so this can't create a redirect loop. Deliberately excludes
    * `auth/popup-closed-by-user` / `auth/cancelled-popup-request` — those
    * mean the user closed it themselves, and silently redirecting instead
    * would just reopen the flow they just dismissed.
@@ -154,7 +203,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // firebaseUser updates via onIdTokenChanged; the session-sync effect above takes it from there.
     } catch (err) {
       const code = (err as { code?: string })?.code;
-      if (code === "auth/internal-error" || code === "auth/popup-blocked") {
+      if (
+        code === "auth/internal-error" ||
+        code === "auth/popup-blocked" ||
+        code === "auth/network-request-failed" ||
+        isGenericNetworkFailure(err)
+      ) {
         await signInWithRedirect(auth, provider);
         return;
       }
