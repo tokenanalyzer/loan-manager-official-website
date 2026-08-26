@@ -8,6 +8,7 @@ import { StatedLimit } from "@/components/ui/StatedLimit";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageClose, CLOSE } from "@/components/ui/PageClose";
+import { StickyCta } from "@/components/ui/StickyCta";
 
 export const metadata: Metadata = {
   title: "How it works",
@@ -94,7 +95,7 @@ export default function ProcessPage() {
         </Reveal>
       </Section>
       <PageClose {...CLOSE.customer} />
-
+      <StickyCta href="/tools/eligibility" label="Check your eligibility" />
     </>
   );
 }

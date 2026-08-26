@@ -14,6 +14,7 @@ import { Accordion } from "@/components/ui/Accordion";
 import { ProcessTrack } from "@/components/ui/ProcessTrack";
 import { AreasWeServe } from "@/components/ui/AreasWeServe";
 import { PageClose, CLOSE } from "@/components/ui/PageClose";
+import { StickyCta } from "@/components/ui/StickyCta";
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -348,7 +349,7 @@ export default async function ProductPage({
       />
       <span hidden aria-hidden data-product-token={product.token} />
       <PageClose {...CLOSE.customer} />
-
+      <StickyCta href="/tools/eligibility" label="Check your eligibility" />
     </>
   );
 }

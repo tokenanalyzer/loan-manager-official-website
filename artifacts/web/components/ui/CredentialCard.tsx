@@ -11,12 +11,20 @@ const ENERGIZED_MS = 3400;
 /**
  * CREDENTIAL CARD
  *
- * Named accountability. Where a photograph has not been supplied, renders a
- * composed typographic state — never a stock portrait, never a silhouette.
+ * Named accountability, as a compact leadership-profile card — a circular
+ * avatar beside the name/role, not a full-bleed portrait. Two reasons for
+ * the circular crop specifically: it reads as a credential (a signature
+ * block), not a portrait gallery, and a tight circular crop centered on the
+ * face is also the safest available treatment for a source photo whose
+ * framing/background isn't perfectly level — it forgives that far better
+ * than a hard-edged rectangle would, with no retouching of the photo
+ * itself. Where a photograph has not been supplied, renders a composed
+ * typographic state (initials) — never a stock portrait, never a
+ * silhouette.
  *
  * `energyDelay` staggers the arrival glow that fires when the hero logo
  * (this same page, above) is hovered for ~2s — see lib/brandEnergyBus. Each
- * card receives its own glowing check a beat after the one before it,
+ * card receives its own glowing ring a beat after the one before it,
  * rather than both lighting up as a single simultaneous flash.
  */
 export function CredentialCard({
@@ -60,7 +68,7 @@ export function CredentialCard({
 
   return (
     <article
-      className="relative rounded-xl border border-line bg-surface overflow-hidden
+      className="relative rounded-xl border border-line bg-surface overflow-hidden p-6 sm:p-7
       shadow-[0_1px_2px_rgba(18,23,47,0.04),0_18px_40px_-24px_rgba(18,23,47,0.22)]
       before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:z-10
       before:bg-gradient-to-r before:from-transparent before:via-white before:to-transparent before:opacity-70
@@ -76,94 +84,84 @@ export function CredentialCard({
           : undefined
       }
     >
-      <div className="relative aspect-[4/5] bg-navy-900">
-        {person.photo ? (
-          <Image
-            src={person.photo}
-            alt={`${person.name}, ${person.role}`}
-            fill
-            sizes="(max-width: 768px) 100vw, 33vw"
-            className="object-contain transition-[filter] duration-700"
-            style={{ filter: energized ? "brightness(1.12) saturate(1.06)" : undefined }}
-          />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center grad-depth">
-            <span
-              aria-hidden
-              className="absolute inset-0 opacity-[0.06]"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(90deg,#fff 0 1px,transparent 1px 22px)",
-              }}
+      <div className="flex items-center gap-4 sm:gap-5">
+        {/* Circular avatar — 96px on mobile, 144px from sm up (within the
+            140–160px target). A tight face-biased crop, not the previous
+            full-bleed contain, so the circle mask does the heavy lifting on
+            an imperfectly-level source photo without touching the asset. */}
+        <div className="relative shrink-0 size-24 sm:size-36 rounded-full overflow-hidden bg-navy-900 ring-1 ring-black/[0.06]">
+          {person.photo ? (
+            <Image
+              src={person.photo}
+              alt={`${person.name}, ${person.role}`}
+              fill
+              sizes="144px"
+              className="object-cover object-[center_18%] grayscale-[6%] contrast-[1.03] transition-[filter] duration-700"
+              style={{ filter: energized ? "brightness(1.12) saturate(1.06)" : undefined }}
             />
-            <div className="relative text-center px-6">
-              <span className="font-mono text-[2rem] tracking-[0.12em] text-blue-300/70">
+          ) : (
+            <div className="absolute inset-0 grid place-items-center grad-depth">
+              <span className="font-mono text-[1.1rem] sm:text-[1.35rem] tracking-[0.1em] text-blue-300/70">
                 {initials || "—"}
               </span>
-              <span className="mt-4 block font-mono text-[0.5625rem] tracking-[0.18em] uppercase text-white/35 leading-relaxed">
-                Photograph
-                <br />
-                pending
-              </span>
             </div>
-          </div>
-        )}
-
-        {/* arrival glow — the settled energy from the hero logo's hover interaction */}
-        <AnimatePresence>
-          {energized && !reduce && (
-            <motion.div
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.9, ease: "easeOut" } }}
-            >
-              <motion.span
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "radial-gradient(ellipse 70% 55% at 50% 38%, rgba(122,158,255,0.22) 0%, transparent 70%)",
-                }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: [0, 1, 0.55] }}
-                transition={{ duration: 1.1, ease: "easeOut", times: [0, 0.4, 1] }}
-              />
-              <motion.span
-                aria-hidden
-                className="absolute inset-y-[-20%] left-0 w-1/3 bg-gradient-to-r from-transparent via-white/35 to-transparent"
-                style={{ filter: "blur(10px)" }}
-                initial={{ x: "-40%" }}
-                animate={{ x: "340%" }}
-                transition={{ duration: 1.1, ease: [0.3, 0, 0.2, 1], delay: 0.05 }}
-              />
-              <span
-                aria-hidden
-                className="absolute inset-0 ring-1 ring-inset ring-blue-300/40"
-              />
-            </motion.div>
           )}
-        </AnimatePresence>
+
+          {/* arrival glow — the settled energy from the hero logo's hover interaction */}
+          <AnimatePresence>
+            {energized && !reduce && (
+              <motion.div
+                aria-hidden
+                className="pointer-events-none absolute inset-0"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, transition: { duration: 0.9, ease: "easeOut" } }}
+              >
+                <motion.span
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 70% 70% at 50% 38%, rgba(122,158,255,0.35) 0%, transparent 72%)",
+                  }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: [0, 1, 0.55] }}
+                  transition={{ duration: 1.1, ease: "easeOut", times: [0, 0.4, 1] }}
+                />
+                <span
+                  aria-hidden
+                  className="absolute inset-0 rounded-full ring-2 ring-inset ring-blue-300/50"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="min-w-0">
+          {namePending ? (
+            <p className="font-mono text-mono-label uppercase text-slate-400">
+              Name to be announced
+            </p>
+          ) : (
+            <h3 className="text-h3 leading-tight">{person.name}</h3>
+          )}
+          <p className="mt-1 text-caption font-medium text-blue-600">{person.role}</p>
+          {!person.photo && (
+            <p className="mt-1 font-mono text-[0.5625rem] tracking-[0.14em] uppercase text-slate-400">
+              Photograph pending
+            </p>
+          )}
+        </div>
       </div>
-      <div className="p-6 sm:p-7">
-        {namePending ? (
-          <p className="font-mono text-mono-label uppercase text-slate-400">
-            Name to be announced
-          </p>
-        ) : (
-          <h3 className="text-h3">{person.name}</h3>
-        )}
-        <p className="mt-1 text-caption font-medium text-blue-600">{person.role}</p>
-        <p className="mt-4 border-t border-line pt-4 text-caption text-slate-600">
-          <span className="font-mono text-mono-label uppercase text-slate-400 block mb-1.5">
-            Accountable for
-          </span>
-          {person.accountableFor}
-        </p>
-        {person.experience && (
-          <p className="mt-4 text-caption font-medium text-ink">{person.experience}</p>
-        )}
-      </div>
+
+      <p className="mt-6 border-t border-line pt-5 text-caption text-slate-600">
+        <span className="font-mono text-mono-label uppercase text-slate-400 block mb-1.5">
+          Accountable for
+        </span>
+        {person.accountableFor}
+      </p>
+      {person.experience && (
+        <p className="mt-4 text-caption font-medium text-ink">{person.experience}</p>
+      )}
     </article>
   );
 }

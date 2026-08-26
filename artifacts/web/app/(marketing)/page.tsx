@@ -25,6 +25,7 @@ import { CredentialCard } from "@/components/ui/CredentialCard";
 import { TestimonialPanel } from "@/components/ui/TestimonialPanel";
 import { AppSection } from "@/components/ui/AppSection";
 import { AllAreasWeServe } from "@/components/ui/AllAreasWeServe";
+import { CATEGORY_ICON_BY_SLUG } from "@/components/ui/CategoryIcons";
 import { ParallaxGlow } from "@/components/ui/ParallaxGlow";
 import { HeroLogoStage } from "@/components/ui/HeroLogoStage";
 
@@ -70,24 +71,24 @@ export default function HomePage() {
           }}
         />
 
-        <Shell className="relative pt-32 pb-20 md:pt-44 md:pb-28">
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
-            <div className="order-2 lg:order-1">
+        <Shell className="relative pt-20 pb-14 md:pt-24 md:pb-16">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10">
+            <div className="order-1">
               <Reveal>
                 <p className="font-mono text-mono-label uppercase text-blue-300">
                   Loan facilitation · DSA · India
                 </p>
-                <h1 className="mt-7 text-display-xl max-w-[17ch]">
+                <h1 className="mt-5 text-display-xl max-w-[17ch]">
                   One application,
                   <br />
                   <span className="text-blue-300">prepared properly.</span>
                 </h1>
-                <p className="mt-8 text-body-lg text-white/72 measure">
+                <p className="mt-6 text-body-lg text-white/72 measure">
                   Most loan rejections are preparation failures, not eligibility
                   failures. We verify and organise your documents, then submit one
                   application to the partner Bank or NBFC suited to your profile.
                 </p>
-                <div className="mt-11 flex flex-wrap gap-3">
+                <div className="mt-8 flex flex-wrap gap-3">
                   <Button href="/tools/eligibility" size="lg" arrow>
                     Check your eligibility
                   </Button>
@@ -95,13 +96,13 @@ export default function HomePage() {
                     See how it works
                   </Button>
                 </div>
-                <p className="mt-14 border-t border-white/14 pt-6 text-caption text-white/45 max-w-[72ch]">
+                <p className="mt-10 border-t border-white/14 pt-6 text-caption text-white/45 max-w-[72ch]">
                   {COMPANY.brand} is operated by {COMPANY.legalName}. Not a bank.
                   Not an NBFC. We do not lend.
                 </p>
               </Reveal>
             </div>
-            <div className="order-1 lg:order-2">
+            <div className="order-2">
               <HeroLogoStage />
             </div>
           </div>
@@ -130,8 +131,12 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 02 · SERVICES ══ Purpose: route by intent */}
-      <section className="section-y bg-canvas">
+      {/* ══ 02 · SERVICES ══ Purpose: route by intent
+          Bottom padding trimmed from the shared section-y default — this
+          section's own trailing content ("Areas we serve") plus the next
+          section's own top padding was leaving a large unstyled gap at the
+          boundary. Top padding is untouched. */}
+      <section className="pt-20 md:pt-32 lg:pt-40 pb-10 md:pb-16 lg:pb-20 bg-canvas">
         <Shell>
           <Reveal>
             <LedgerLine index="02" label="Services" meta="Seven routes" />
@@ -145,11 +150,22 @@ export default function HomePage() {
           </Reveal>
 
           <RevealGroup className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {PRODUCTS.map((p) => (
+            {PRODUCTS.map((p) => {
+              const CategoryIcon = CATEGORY_ICON_BY_SLUG[p.slug];
+              return (
               <RevealItem key={p.slug}>
                 <Link href={`/services/${p.slug}`} className="block h-full group">
                   <Card interactive accent={p.token} className="h-full p-8 pt-9">
-                    <div className="flex items-start justify-between gap-4">
+                    {CategoryIcon && (
+                      <span
+                        aria-hidden
+                        className="grid size-10 place-items-center rounded-md bg-blue-500/[0.07] text-blue-600
+                          transition-transform duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:scale-110"
+                      >
+                        <CategoryIcon className="size-5" />
+                      </span>
+                    )}
+                    <div className="mt-5 flex items-start justify-between gap-4">
                       <h3 className="text-h3">{p.name}</h3>
                       {p.priority === 1 && (
                         <span className="mt-1 shrink-0 rounded-sm bg-blue-500/10 px-2.5 py-1 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-blue-600">
@@ -170,7 +186,8 @@ export default function HomePage() {
                   </Card>
                 </Link>
               </RevealItem>
-            ))}
+              );
+            })}
           </RevealGroup>
 
           <Reveal>
@@ -236,11 +253,23 @@ export default function HomePage() {
               </div>
             </Reveal>
           )}
+
+          <Reveal>
+            <div className="mt-14 flex flex-wrap gap-3">
+              <Button href="/tools/eligibility" arrow>
+                Check your eligibility
+              </Button>
+              <Button href="/about/how-we-are-paid" variant="secondary">
+                Read the full disclosure
+              </Button>
+            </div>
+          </Reveal>
         </Shell>
       </section>
 
-      {/* ══ 05 · RIGOUR ══ Purpose: prove distribution quality to lenders */}
-      <section className="section-y grad-depth text-white">
+      {/* ══ 05 · RIGOUR ══ Purpose: prove distribution quality to lenders
+          Bottom padding trimmed — same boundary-gap fix as Services above. */}
+      <section className="pt-20 md:pt-32 lg:pt-40 pb-10 md:pb-16 lg:pb-20 grad-depth text-white">
         <Shell>
           <Reveal>
             <LedgerLine
@@ -276,8 +305,9 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 05 · ESTIMATOR ══ Purpose: value with zero data taken */}
-      <section className="section-y bg-linen">
+      {/* ══ 05 · ESTIMATOR ══ Purpose: value with zero data taken
+          Bottom padding trimmed — same boundary-gap fix as Services above. */}
+      <section className="pt-20 md:pt-32 lg:pt-40 pb-10 md:pb-16 lg:pb-20 bg-linen">
         <Shell>
           <Reveal>
             <LedgerLine index="06" label="Estimator" meta="Runs in your browser" />
@@ -359,8 +389,12 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 08 · LEADERSHIP ══ Purpose: named accountability */}
-      <section className="section-y bg-canvas">
+      {/* ══ 08 · LEADERSHIP ══ Purpose: named accountability
+          Compact top/bottom padding — the previous section-y default left a
+          noticeable empty gap both entering and leaving this section, out of
+          proportion to how little vertical space the (now much smaller)
+          credential cards actually need. */}
+      <section className="pt-14 md:pt-20 lg:pt-24 pb-14 md:pb-20 lg:pb-24 bg-canvas">
         <Shell>
           <Reveal>
             <LedgerLine index="09" label="Leadership" meta="Accountability" />
@@ -378,13 +412,19 @@ export default function HomePage() {
         </Shell>
       </section>
 
-      {/* ══ 10 · APP ══ Purpose: the product, not just the service */}
-      <section className="section-y grad-depth text-white">
+      {/* ══ 10 · APP ══ Purpose: the product, not just the service
+          Bottom padding trimmed — same boundary-gap fix as the four
+          sections above. The Android sub-section's own content is
+          shorter than the section's fixed section-y bottom padding was
+          sized for, which was leaving an empty gap before Contact (same
+          grad-depth background, no visual break). Top padding, and
+          everything inside <AppSection />, is untouched. */}
+      <section className="pt-20 md:pt-32 lg:pt-40 pb-10 md:pb-16 lg:pb-20 grad-depth text-white">
         <Shell>
           <Reveal>
-            <LedgerLine index="10" label="The app" meta="Coming to Android" tone="dark" />
+            <LedgerLine index="10" label="The app" meta="Customer portal live now" tone="dark" />
             <h2 className="mt-12 text-h1 max-w-[19ch]">
-              Track your application from your phone.
+              Track your application, wherever you are.
             </h2>
           </Reveal>
           <div className="mt-14">

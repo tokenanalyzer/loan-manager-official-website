@@ -198,27 +198,51 @@ export function SiteHeader() {
           >
             {isHindi ? "EN" : "हिं"}
           </Link>
-          {/* Customer portal entry — same domain, no separate auth system;
-              /app/login itself decides whether to show sign-in or bounce an
-              already-authenticated visitor straight to /app. Plain text
-              treatment (no border pill, unlike the buttons around it) to
-              add this entry point without adding to the header's visual
-              weight or crowding the primary nav at narrower desktop widths. */}
+          {PLAY_STORE_URL && (
+            <Link
+              href={PLAY_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="whitespace-nowrap text-[0.8125rem] font-semibold text-white/85
+                transition-colors hover:text-white"
+            >
+              Get the app
+              <span className="sr-only"> (opens in a new tab)</span>
+            </Link>
+          )}
           <Link
-            href="/app/login"
+            href={COMPANY.contact.whatsappHref}
             className="whitespace-nowrap text-[0.8125rem] font-semibold text-white/85
               transition-colors hover:text-white"
           >
+            WhatsApp
+          </Link>
+
+          {/* Existing-customer entry, deliberately its own visual tier: a
+              lightly-filled pill (not plain text like the links above, not
+              a full Button like the advisor CTA) so a returning customer
+              can find it instantly without it competing with "Talk to an
+              advisor" for primary attention. Same /app/login destination —
+              it decides whether to show sign-in or bounce an
+              already-authenticated visitor straight to /app. No separate
+              "Existing customer?" label here — the header's content row is
+              width-capped (max-w-[1320px] above) with zero slack once the
+              full nav is showing, and that label doesn't fit without
+              squeezing the logo. The full cue lives in the mobile menu
+              below, where there is real room for it. */}
+          <Link
+            href="/app/login"
+            className="whitespace-nowrap rounded-full border border-blue-300/40 px-4 py-2 text-[0.8125rem] font-semibold text-blue-100
+              transition-[background-color,border-color,transform,color] duration-200 ease-[cubic-bezier(0.2,0,0,1)]
+              hover:-translate-y-px hover:border-blue-200/70 hover:bg-blue-400/10 hover:text-white"
+          >
             Login
           </Link>
-          {PLAY_STORE_URL && (
-            <Button variant="onDark" size="sm" href={PLAY_STORE_URL}>
-              Get the app
-            </Button>
-          )}
-          <Button variant="onDark" size="sm" href={COMPANY.contact.whatsappHref}>
-            WhatsApp
-          </Button>
+
+          {/* The one dominant filled action in the header — every other
+              entry here (language, Get the app, WhatsApp, Login) is
+              deliberately lighter-weight so this is the largest, most
+              filled thing in the row. */}
           <Button size="sm" href="/contact" arrow>
             Talk to an advisor
           </Button>
@@ -265,7 +289,19 @@ export function SiteHeader() {
           </ul>
           <div className="mt-8 flex flex-col gap-3">
             <Button href="/contact" arrow onClick={() => setOpen(false)}>Talk to an advisor</Button>
-            <Button variant="onDark" href="/app/login" onClick={() => setOpen(false)}>Customer Login</Button>
+            <div>
+              <p className="mb-2 text-center text-[0.8125rem] font-medium text-white/50">
+                Existing customer?
+              </p>
+              <Button
+                href="/app/login"
+                onClick={() => setOpen(false)}
+                className="w-full border-blue-300/40 text-blue-100 hover:border-blue-200/70 hover:bg-blue-400/10 hover:text-white"
+                variant="onDark"
+              >
+                Login
+              </Button>
+            </div>
             <Button variant="onDark" href={COMPANY.contact.whatsappHref}>WhatsApp</Button>
             <Button variant="onDark" href={COMPANY.contact.phoneHref}>{COMPANY.contact.phone}</Button>
             <Button

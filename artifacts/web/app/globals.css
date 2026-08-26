@@ -115,7 +115,12 @@
    re-declaration keeps the cascade — and the >=768px condition — intact. */
 @media (width >= 768px) {
   :root {
-    --text-display-xl: 5.75rem;
+    /* Tightened from 5.75rem — the hero (the only place this token is used)
+       was pushing its own CTA below the fold on a normal desktop viewport;
+       4.5rem still reads as a bold display size while giving the hero
+       enough vertical budget to keep headline, CTA and disclaimer all
+       visible without a scroll. */
+    --text-display-xl: 4.5rem;
     --text-display: 4.25rem;
     --text-h1: 3.125rem;
     --text-h2: 2.375rem;

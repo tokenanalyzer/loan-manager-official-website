@@ -5,6 +5,7 @@ import { EligibilityChecker } from "@/components/ui/EligibilityChecker";
 import { Reveal } from "@/components/ui/Reveal";
 import { Accordion } from "@/components/ui/Accordion";
 import { PageClose, CLOSE } from "@/components/ui/PageClose";
+import { StickyCta } from "@/components/ui/StickyCta";
 
 export const metadata: Metadata = {
   title: "Loan Eligibility Checker — Free, Runs in Your Browser",
@@ -56,7 +57,7 @@ export default function EligibilityPage() {
         </div>
       </Section>
       <PageClose {...CLOSE.customer} />
-
+      <StickyCta href="/contact" label="Talk to an advisor" />
     </>
   );
 }

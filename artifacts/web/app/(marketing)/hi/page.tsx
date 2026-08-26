@@ -22,14 +22,14 @@ export default function HindiHomePage() {
   return (
     <div lang="hi">
       <section className="relative grad-depth text-white overflow-hidden">
-        <Shell className="relative pt-32 pb-20 md:pt-44 md:pb-28">
+        <Shell className="relative pt-20 pb-14 md:pt-24 md:pb-16">
           <Reveal>
             <p className="font-mono text-mono-label uppercase text-blue-300">
               {HI.hero.eyebrow}
             </p>
-            <h1 className="mt-7 text-display-xl max-w-[17ch]">{HI.hero.h1}</h1>
-            <p className="mt-8 text-body-lg text-white/72 measure">{HI.hero.body}</p>
-            <div className="mt-11 flex flex-wrap gap-3">
+            <h1 className="mt-5 text-display-xl max-w-[17ch]">{HI.hero.h1}</h1>
+            <p className="mt-6 text-body-lg text-white/72 measure">{HI.hero.body}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button href="/hi/services/personal-loan" size="lg" arrow>
                 {HI.nav.personalLoan}
               </Button>
@@ -40,7 +40,7 @@ export default function HindiHomePage() {
                 {HI.nav.process}
               </Button>
             </div>
-            <p className="mt-14 border-t border-white/14 pt-6 text-caption text-white/45 max-w-[72ch]">
+            <p className="mt-10 border-t border-white/14 pt-6 text-caption text-white/45 max-w-[72ch]">
               {HI.hero.disclaimerHi}
               <br />
               <span lang="en" className="text-white/35">{HI.hero.disclaimerEn}</span>

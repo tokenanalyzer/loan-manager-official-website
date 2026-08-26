@@ -5,18 +5,46 @@ import { Button } from "./Button";
 /**
  * APP SECTION
  *
- * While NEXT_PUBLIC_PLAY_STORE_URL is unset, renders an honest "coming soon"
- * state with a notify option — never a live-looking badge that goes nowhere.
- * Once the env var is set, the same markup switches to a real badge and
- * download link automatically, with no further code change.
+ * Two genuinely different products, kept visually distinct so neither
+ * overstates the other: the Customer Web Portal (`/app/login`) is live
+ * today — real Google Sign-In, real application tracking, no install —
+ * and gets the primary position. The Android app below it keeps its own
+ * honest "coming soon" state while NEXT_PUBLIC_PLAY_STORE_URL is unset —
+ * never a live-looking badge that goes nowhere. Once that env var is set,
+ * the Android half switches to a real badge and download link
+ * automatically, with no further code change.
  */
 export function AppSection() {
   const live = !!PLAY_STORE_URL;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
+    <div className="flex flex-col gap-14">
+      <div className="rounded-2xl border border-white/14 bg-white/[0.04] p-8 md:p-10">
+        <span className="font-mono text-mono-label uppercase text-blue-300">
+          Customer portal · live now
+        </span>
+        <h3 className="mt-4 text-h2 max-w-[22ch]">
+          Sign in and manage your loan from any browser.
+        </h3>
+        <p className="mt-4 text-body-lg text-white/70 measure">
+          Once you have applied, the {COMPANY.brand} customer portal is where you
+          track your application&apos;s status, upload or replace documents, and
+          keep your profile current — the same account, no app to install.
+        </p>
+        <div className="mt-7">
+          <Button href="/app/login" size="lg" arrow>
+            Open customer portal
+          </Button>
+        </div>
+      </div>
+
       <div>
-        {live ? (
+        <span className="font-mono text-mono-label uppercase text-white/40">
+          Prefer a native app?
+        </span>
+        <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
+          <div>
+            {live ? (
           <a
             href={PLAY_STORE_URL!}
             target="_blank"
@@ -73,6 +101,8 @@ export function AppSection() {
           ))}
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }
