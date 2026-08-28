@@ -12,6 +12,7 @@ import { COMPANY, PLAY_STORE_URL } from "@/content/company";
 const HI_EQUIVALENT: Record<string, string> = {
   "/": "/hi",
   "/process": "/hi/process",
+  "/services/home-loan": "/hi/services/home-loan",
   "/services/personal-loan": "/hi/services/personal-loan",
   "/services/business-loan": "/hi/services/business-loan",
 };
