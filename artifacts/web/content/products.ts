@@ -187,7 +187,7 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
     faqs: [
       {
         q: "How much can I raise against my property?",
-        a: "That is determined by the lending institution, based on its own valuation and its assessment of your repayment capacity. We cannot and do not assess eligibility.",
+        a: "Lenders sanction a portion of the property's assessed valuation — commonly in the region of 50% to 75%, though the exact figure varies by lender, property type and your repayment capacity — rather than a number you propose. We cannot and do not assess eligibility.",
       },
       {
         q: "Is commercial property accepted?",
@@ -244,7 +244,7 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
       { title: "Banking spread across accounts not disclosed", body: "Partial banking gives an incomplete picture and often produces a lower assessment than the full picture would." },
     ],
     documents: [
-      { group: "Identity and business", items: ["PAN — individual and entity", "Aadhaar of proprietors or directors", "Business registration, GST certificate", "Partnership deed or MOA and AOA"] },
+      { group: "Identity and business", items: ["PAN — individual and entity", "Aadhaar of proprietors or directors", "Business registration, GST certificate", "Udyam Registration certificate, if registered as an MSME", "Partnership deed or MOA and AOA"] },
       { group: "Financial", items: ["ITR with computation, last 2–3 years", "Audited financials, last 2 years", "Bank statements, last 12 months, all accounts", "GST returns, last 12 months"] },
     ],
     faqs: [
