@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { submitEnquiry, type EnquiryResult } from "@/app/actions";
@@ -8,6 +8,7 @@ import { PRODUCTS, COMPANY } from "@/content/company";
 import { Button } from "./Button";
 import { DUR, EASE } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { trackEvent } from "@/lib/analytics";
 
 const initial: EnquiryResult | null = null;
 
@@ -42,6 +43,13 @@ export function EnquiryForm() {
   );
 
   const fieldErrors = state && !state.ok ? state.fields : undefined;
+
+  // Fires once per successful submission — `state` only gets a new `{ ok:
+  // true }` reference when the action actually resolves, not on unrelated
+  // re-renders. No PII: just the fact that a submission succeeded.
+  useEffect(() => {
+    if (state?.ok) trackEvent("contact_form_submit");
+  }, [state]);
 
   if (state?.ok) {
     return (

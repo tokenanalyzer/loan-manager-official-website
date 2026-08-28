@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState, useId } from "react";
+import { useEffect, useMemo, useState, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PRODUCTS, COMPANY, LIMITS } from "@/content/company";
 import { cn, inr, maxPrincipalFromEmi, PRODUCT_SLUG_TO_APP_CATEGORY_ID } from "@/lib/utils";
 import { StatedLimit } from "./StatedLimit";
 import { Button } from "./Button";
 import { DUR, EASE } from "@/lib/motion";
+import { trackEvent } from "@/lib/analytics";
 
 /**
  * ELIGIBILITY CHECKER
@@ -228,6 +229,13 @@ export function EligibilityChecker() {
   ];
 
   const isResult = step >= STEPS;
+
+  // Fires once when the result screen is first reached — not on every
+  // re-render while it stays visible, and not for answers alone (someone
+  // still mid-flow hasn't "completed" it). No PII: loan type only.
+  useEffect(() => {
+    if (isResult) trackEvent("eligibility_check_completed", { product: a.productSlug || "unspecified" });
+  }, [isResult, a.productSlug]);
 
   return (
     <div

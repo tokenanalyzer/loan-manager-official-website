@@ -107,6 +107,10 @@ overrides:
   "@tailwindcss/oxide>@tailwindcss/oxide-linux-x64-musl": "-"
   "@tailwindcss/oxide>@tailwindcss/oxide-win32-arm64-msvc": "-"
   "@tailwindcss/oxide>@tailwindcss/oxide-win32-x64-msvc": "-"
+  # GHSA-rgw5-rvv9-x895 (DoS) — only the typescript-eslint>minimatch@10 chain
+  # resolves the vulnerable 5.x line; the separate 1.1.18 resolution (older
+  # eslint's own minimatch@3) is out of the vulnerable range and untouched.
+  "minimatch@10>brace-expansion": "5.0.9"
   esbuild: "0.27.3"
   "esbuild>@esbuild/aix-ppc64": '-'
   "esbuild>@esbuild/android-arm": '-'
@@ -133,6 +137,10 @@ overrides:
   "esbuild>@esbuild/win32-arm64": "-"
   "esbuild>@esbuild/win32-ia32": "-"
   "esbuild>@esbuild/win32-x64": "-"
+  # GHSA-7p8r-x3mc-p8w7 (host confusion) — dev-only, via orval's codegen chain.
+  fast-uri: "3.1.5"
+  # GHSA-5p4m-2wfm-xmqj (quadratic-CPU DoS) — dev-only, via eslint's own deps.
+  js-yaml: "4.3.1"
   "lightningcss>lightningcss-android-arm64": "-"
   "lightningcss>lightningcss-darwin-arm64": "-"
   "lightningcss>lightningcss-darwin-x64": "-"
@@ -143,6 +151,9 @@ overrides:
   "lightningcss>lightningcss-linux-x64-musl": "-"
   "lightningcss>lightningcss-win32-arm64-msvc": "-"
   "lightningcss>lightningcss-win32-x64-msvc": "-"
+  # GHSA-2v37-7h3g-55p8 (infinite loop) — dev/build-only, via postcss (CSS
+  # build tool) and mockup-sandbox's vite; never shipped to the browser.
+  nanoid: "3.3.18"
   "rollup>@rollup/rollup-android-arm-eabi": "-"
   "rollup>@rollup/rollup-android-arm64": "-"
   "rollup>@rollup/rollup-darwin-arm64": "-"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { COMPANY, IDENTITY } from "@/content/company";
 import { Analytics } from "@/components/analytics/Analytics";
+import { CtaTracking } from "@/components/analytics/CtaTracking";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -95,6 +96,7 @@ export default function RootLayout({
         </a>
         {children}
         <Analytics />
+        <CtaTracking />
       </body>
     </html>
   );

@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState, useId } from "react";
+import { useEffect, useMemo, useRef, useState, useId } from "react";
 import { motion } from "framer-motion";
 import { emi, inr } from "@/lib/utils";
 import { LIMITS } from "@/content/company";
 import { StatedLimit } from "./StatedLimit";
 import { Button } from "./Button";
 import { DUR, EASE } from "@/lib/motion";
+import { trackEvent } from "@/lib/analytics";
 
 interface FieldProps {
   label: string;
@@ -75,6 +76,19 @@ export function EstimatorPanel() {
       principalPct: (amount / t) * 100,
       interestPct: (i / t) * 100,
     };
+  }, [amount, rate, years]);
+
+  // Fires once, ~1.2s after the user stops adjusting a slider — not on the
+  // initial render (the defaults aren't a "use"), and not once per drag
+  // tick. The `hasInteracted` guard is what tells the two apart.
+  const hasInteracted = useRef(false);
+  useEffect(() => {
+    if (!hasInteracted.current) {
+      hasInteracted.current = true;
+      return;
+    }
+    const t = setTimeout(() => trackEvent("emi_estimate_viewed"), 1200);
+    return () => clearTimeout(t);
   }, [amount, rate, years]);
 
   return (
