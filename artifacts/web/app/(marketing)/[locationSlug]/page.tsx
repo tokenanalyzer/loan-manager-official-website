@@ -15,6 +15,19 @@ export function generateStaticParams() {
   return LOCATIONS.map((l) => ({ locationSlug: l.slug }));
 }
 
+/**
+ * LOCATIONS is a fixed, editorially-controlled list (3 cities x 3 products,
+ * content/locations.ts) — a new one only ever appears via a code change and
+ * rebuild, never at request time. Without this, Next.js 16 treats any
+ * unlisted locationSlug as an ISR fallback path: notFound() still renders
+ * the not-found.tsx UI, but the response ships as a "successful" prerender
+ * (x-nextjs-prerender: 1) with HTTP 200, not 404 — confirmed via `next
+ * start` (not a Vercel/Cloudflare edge artifact). `dynamicParams = false`
+ * makes Next 404 unlisted params at the routing layer itself, matching how
+ * a genuinely nonexistent route already behaves (e.g. /foo/bar/baz).
+ */
+export const dynamicParams = false;
+
 export async function generateMetadata({
   params,
 }: {
