@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LOCATIONS } from "@/content/locations";
-import { LIMITS } from "@/content/company";
+import { LIMITS, COMPANY } from "@/content/company";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { StatedLimit } from "@/components/ui/StatedLimit";
@@ -64,11 +64,33 @@ export default async function LocationPage({
     })),
   };
 
+  /**
+   * City-scoped Service node — mirrors the pattern already used on
+   * /services/[slug] (that one covers all 3 cities; this one is scoped to
+   * the single city this page is actually about), so this specific page
+   * carries its own local-entity signal instead of relying solely on the
+   * site-wide LocalBusiness node.
+   */
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    serviceType: `${l.productName} facilitation`,
+    name: `${l.productName} facilitation in ${l.city}`,
+    description: l.lede,
+    provider: { "@id": `${COMPANY.siteUrl}/#organization` },
+    areaServed: { "@type": "City", name: l.city },
+    url: `${COMPANY.siteUrl}/${l.slug}`,
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceLd) }}
       />
       <PageHeader
         index="01"

@@ -30,7 +30,7 @@ import { ParallaxGlow } from "@/components/ui/ParallaxGlow";
 import { HeroLogoStage } from "@/components/ui/HeroLogoStage";
 
 export const metadata: Metadata = {
-  title: "Home Loan, Personal Loan & Business Loan Agent in Thane & Mumbai",
+  title: "Home Loan, Personal Loan & Business Loan Agent in Thane, Mumbai & Navi Mumbai",
   description:
     `${COMPANY.brand} prepares your loan application to professional standard and submits it to a suitable ` +
     `partner Bank or NBFC in Thane, Mumbai & Navi Mumbai. Not a bank. Not an NBFC. We do not lend.`,

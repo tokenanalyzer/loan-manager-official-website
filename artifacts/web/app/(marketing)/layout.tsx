@@ -117,6 +117,15 @@ const localBusinessJsonLd = {
     "@type": "City",
     name,
   })),
+  /** Mechanical translation of COMPANY.contact.hours ("Monday to Saturday,
+   *  10:00–19:00 IST") — the same fact already published on /contact and
+   *  in the footer, not a new claim. */
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    opens: "10:00",
+    closes: "19:00",
+  },
 };
 
 /**
