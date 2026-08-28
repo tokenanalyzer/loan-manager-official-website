@@ -28,7 +28,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const d = PRODUCT_DETAIL[slug as ProductSlug];
   if (!d) return {};
-  const hiSlug = slug === "personal-loan" || slug === "business-loan" ? slug : null;
+  const hiSlug = slug === "home-loan" || slug === "personal-loan" || slug === "business-loan" ? slug : null;
   return {
     title: d.seo.title,
     description: d.seo.description,

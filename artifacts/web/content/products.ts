@@ -92,6 +92,10 @@ export const PRODUCT_DETAIL: Record<ProductSlug, ProductDetail> = {
         a: "No. The lending institution decides the amount, the interest rate, the tenure and whether to approve at all. We prepare and submit your application to the institution suited to your profile.",
       },
       {
+        q: "How much down payment will I need?",
+        a: "Per RBI's LTV (loan-to-value) rules, a lender can finance at most 90% of the property's value for loans up to ₹30 lakh, 80% between ₹30–75 lakh, and 75% above ₹75 lakh — the remainder is your down payment. These are ceilings, not entitlements: the actual amount still depends on the lender's assessment of your profile, credit score and repayment capacity.",
+      },
+      {
         q: "Do you charge me a fee?",
         a: "There is no mandatory facilitation fee charged to customers. We are compensated by the partner lender when a loan we facilitated is disbursed.",
       },

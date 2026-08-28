@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: "/tools/eligibility", priority: 0.9 },
     { url: "/hi", priority: 0.8 },
     { url: "/hi/process", priority: 0.7 },
+    { url: "/hi/services/home-loan", priority: 0.8 },
     { url: "/hi/services/personal-loan", priority: 0.7 },
     { url: "/hi/services/business-loan", priority: 0.7 },
     { url: "/insights", priority: 0.8 },

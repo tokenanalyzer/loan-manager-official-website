@@ -30,7 +30,10 @@ export default function HindiHomePage() {
             <h1 className="mt-5 text-display-xl max-w-[17ch]">{HI.hero.h1}</h1>
             <p className="mt-6 text-body-lg text-white/72 measure">{HI.hero.body}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="/hi/services/personal-loan" size="lg" arrow>
+              <Button href="/hi/services/home-loan" size="lg" arrow>
+                {HI.nav.homeLoan}
+              </Button>
+              <Button href="/hi/services/personal-loan" size="lg" variant="onDark">
                 {HI.nav.personalLoan}
               </Button>
               <Button href="/hi/services/business-loan" size="lg" variant="onDark">
