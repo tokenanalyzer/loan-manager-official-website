@@ -29,9 +29,23 @@ const FAQ = [
   { q: "Do you sell my data?", a: "No. Your application data is shared only with the partner institution evaluating your file, solely so it can decide on your loan. It is not sold or passed to third parties for their own marketing." },
 ];
 
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
 export default function HowWeArePaidPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
       <PageHeader
         index="01"
         label="Transparency"

@@ -15,6 +15,7 @@ const OG_DESCRIPTION = IDENTITY.does;
  */
 const jsonLd = {
   "@context": "https://schema.org",
+  "@id": `${SITE}/#organization`,
   "@type": ["Organization", "ProfessionalService"],
   name: COMPANY.brand,
   legalName: COMPANY.legalName,
@@ -68,18 +69,22 @@ const jsonLd = {
 };
 
 /**
- * WebSite — deliberately separate from the Organization graph above.
+ * WebSite — a distinct entity from Organization above (a website and the
+ * company that publishes it are different things), but `publisher`
+ * references the same Organization node by `@id` rather than repeating it,
+ * so the two resolve as one connected graph instead of two isolated blocks.
  * No SearchAction: the site has no on-site search, and declaring one that
  * doesn't exist is exactly the kind of structured-data mismatch Search
  * Console flags.
  */
 const websiteJsonLd = {
   "@context": "https://schema.org",
+  "@id": `${SITE}/#website`,
   "@type": "WebSite",
   name: COMPANY.brand,
   url: SITE,
   description: OG_DESCRIPTION,
-  publisher: { "@type": "Organization", name: COMPANY.brand, url: SITE },
+  publisher: { "@id": `${SITE}/#organization` },
   inLanguage: "en-IN",
 };
 
@@ -93,6 +98,7 @@ const websiteJsonLd = {
  */
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
+  "@id": `${SITE}/#localbusiness`,
   "@type": "LocalBusiness",
   name: COMPANY.brand,
   image: `${SITE}/brand/logo.png`,

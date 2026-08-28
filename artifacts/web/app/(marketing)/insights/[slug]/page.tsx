@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { INSIGHTS, INSIGHT_SLUGS } from "@/content/insights";
-import { COMPANY } from "@/content/company";
+import { COMPANY, PRODUCTS } from "@/content/company";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Shell } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
@@ -47,6 +47,9 @@ export default async function InsightPage({
   if (!article) notFound();
 
   const more = INSIGHTS.filter((i) => i.slug !== article.slug).slice(0, 2);
+  const relatedProduct = article.relatedServiceSlug
+    ? PRODUCTS.find((p) => p.slug === article.relatedServiceSlug)
+    : null;
 
   /**
    * YMYL requires visible authorship and review. author/reviewer resolve to
@@ -126,7 +129,36 @@ export default async function InsightPage({
               and disbursement are decided solely by the lending institution.
             </StatedLimit>
 
-            <div className="mt-12 rounded-lg border border-line bg-surface p-7">
+            <div className="mt-8 rounded-lg border border-line bg-surface p-7">
+              <p className="font-mono text-mono-label uppercase text-slate-400">
+                Continue from here
+              </p>
+              <p className="mt-3 text-caption text-slate-600">
+                {relatedProduct ? (
+                  <>
+                    See the full{" "}
+                    <Link href={`/services/${relatedProduct.slug}`} className="link-draw text-blue-600">
+                      {relatedProduct.name} facilitation details
+                    </Link>
+                    , or{" "}
+                    <Link href="/tools/eligibility" className="link-draw text-blue-600">
+                      check your eligibility
+                    </Link>{" "}
+                    in 2 minutes.
+                  </>
+                ) : (
+                  <>
+                    This applies across loan types —{" "}
+                    <Link href="/tools/eligibility" className="link-draw text-blue-600">
+                      check your eligibility
+                    </Link>{" "}
+                    for the specific product you have in mind.
+                  </>
+                )}
+              </p>
+            </div>
+
+            <div className="mt-8 rounded-lg border border-line bg-surface p-7">
               <p className="font-mono text-mono-label uppercase text-slate-400">
                 Editorial standard
               </p>

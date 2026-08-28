@@ -15,14 +15,29 @@ export const metadata: Metadata = {
 
 const FAQ = [
   { q: "Is this an offer?", a: "No. It is arithmetic on the numbers you entered. Loan amount, interest rate, tenure and approval are determined solely by the lending institution." },
+  { q: "How is the EMI figure calculated?", a: "The standard reducing-balance formula: EMI = P × r × (1+r)ⁿ / ((1+r)ⁿ − 1), where P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100), and n is the tenure in months. It is the same method lenders use for the base figure — before their own fees and terms are applied." },
   { q: "Why do you not ask for my phone number?", a: "Because the calculation happens in your browser and there is nothing to send. A calculator that demands contact details before showing a result is collecting leads, not helping you." },
   { q: "What is not included in this figure?", a: "Processing fees, legal and valuation charges, insurance, and stamp duty or MOD charges where applicable. Ask us for the full picture on a specific case." },
   { q: "Why does a longer tenure increase total interest?", a: "The EMI falls because repayment is spread further, but interest accrues on the outstanding balance for longer. Lower EMI and lower total cost are opposing goals." },
 ];
 
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
 export default function EmiPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
       <PageHeader
         index="01"
         label="Estimator"

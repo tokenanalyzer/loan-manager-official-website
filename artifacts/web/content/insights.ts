@@ -1,4 +1,4 @@
-import { COMPANY } from "./company";
+import { COMPANY, type ProductSlug } from "./company";
 
 export interface Insight {
   slug: string;
@@ -11,6 +11,18 @@ export interface Insight {
   author: string;
   reviewer: string;
   body: { heading: string; paras: string[] }[];
+  /**
+   * The one service page this article is actually about — rendered as a
+   * single contextual link on the article page. Not always the same as
+   * `cluster` (e.g. a balance-transfer article is clustered under "Loan
+   * Against Property" for editorial grouping, but links to the dedicated
+   * Balance Transfer service page, since that's the page a reader acting on
+   * this article would actually want). `null` for articles that genuinely
+   * apply across products (e.g. self-employed income documentation) —
+   * those link to the eligibility tool instead of an arbitrary single
+   * product, rather than forcing an inaccurate link.
+   */
+  relatedServiceSlug: ProductSlug | null;
 }
 
 /**
@@ -30,6 +42,7 @@ export const INSIGHTS: Insight[] = [
     summary:
       "The reasons we see most often, in the order we see them — and which ones are fixable before you apply.",
     cluster: "Home Loan",
+    relatedServiceSlug: "home-loan",
     readingTime: "9 min",
     published: "2026-07-20",
     reviewed: "2026-07-20",
@@ -85,6 +98,7 @@ export const INSIGHTS: Insight[] = [
     summary:
       "ITR, computation and banking are read together. Where they disagree, the lower figure usually governs.",
     cluster: "Credit & eligibility",
+    relatedServiceSlug: null,
     readingTime: "11 min",
     published: "2026-07-20",
     reviewed: "2026-07-20",
@@ -133,6 +147,7 @@ export const INSIGHTS: Insight[] = [
     summary:
       "The headline rate difference is not the saving. Here is the break-even calculation that is.",
     cluster: "Loan Against Property",
+    relatedServiceSlug: "balance-transfer",
     readingTime: "8 min",
     published: "2026-07-20",
     reviewed: "2026-07-20",

@@ -14,13 +14,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about/leadership" },
 };
 
+// `worksFor` references the same Organization node the marketing layout
+// emits on every page (by @id) rather than repeating it inline, so Person
+// and Organization resolve as one connected graph.
 const peopleLd = LEADERSHIP.map((p) => ({
   "@context": "https://schema.org",
   "@type": "Person",
   name: p.name,
   jobTitle: p.role,
   description: p.accountableFor,
-  worksFor: { "@type": "Organization", name: COMPANY.brand },
+  worksFor: { "@id": `${COMPANY.siteUrl}/#organization` },
+  // Only when a real photo exists — the page itself already refuses a stock
+  // substitute (see the "On photography" note below), and the schema
+  // shouldn't claim an image the page doesn't actually show.
+  ...(p.photo && { image: `${COMPANY.siteUrl}${p.photo}` }),
 }));
 
 export default function LeadershipPage() {

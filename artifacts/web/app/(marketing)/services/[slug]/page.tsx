@@ -64,6 +64,26 @@ export default async function ProductPage({
     })),
   };
 
+  /**
+   * A plain Service node — accurate and safe: it describes a facilitation
+   * service without implying we are the lender, a financial product, or a
+   * bank. `provider` references the same Organization node by @id (see
+   * app/(marketing)/layout.tsx) rather than repeating it.
+   */
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    serviceType: `${d.name} facilitation`,
+    name: `${d.name} facilitation`,
+    description: d.statement,
+    provider: { "@id": `${COMPANY.siteUrl}/#organization` },
+    areaServed: ["Thane", "Mumbai", "Navi Mumbai"].map((name) => ({
+      "@type": "City",
+      name,
+    })),
+    url: `${COMPANY.siteUrl}/services/${d.slug}`,
+  };
+
   return (
     <>
       <PageHeader
@@ -346,6 +366,10 @@ export default async function ProductPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceLd) }}
       />
       <span hidden aria-hidden data-product-token={product.token} />
       <PageClose {...CLOSE.customer} />
