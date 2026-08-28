@@ -21,6 +21,17 @@ export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
 }
 
+/**
+ * PRODUCTS is a fixed, editorially-controlled list — a new product slug
+ * only ever appears via a code change and rebuild, never at request time.
+ * Without this, Next.js 16 treats any unlisted slug as an ISR fallback
+ * path: notFound() still renders the not-found.tsx UI, but the response
+ * ships as a "successful" prerender (x-nextjs-prerender: 1) with HTTP 200,
+ * not 404 — the same bug already fixed on /[locationSlug]. `dynamicParams
+ * = false` makes Next 404 unlisted slugs at the routing layer itself.
+ */
+export const dynamicParams = false;
+
 export async function generateMetadata({
   params,
 }: {
