@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { PageClose } from "@/components/ui/PageClose";
 
 export const metadata: Metadata = {
-  title: "पर्सनल लोन — Loan Manager हिंदी",
+  title: "पर्सनल लोन — हिंदी",
   description: "पर्सनल लोन की जानकारी हिंदी में — पात्रता, फ़ीस, और डिस्बर्समेंट पर 1% तक इनाम।",
   alternates: {
     canonical: "/hi/services/personal-loan",
