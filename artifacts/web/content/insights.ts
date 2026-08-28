@@ -21,8 +21,12 @@ export interface Insight {
    * apply across products (e.g. self-employed income documentation) —
    * those link to the eligibility tool instead of an arbitrary single
    * product, rather than forcing an inaccurate link.
+   *
+   * An array names two or more products the article genuinely compares
+   * (e.g. a Home Loan vs. Loan Against Property explainer) — the article
+   * page renders one link per product rather than picking one arbitrarily.
    */
-  relatedServiceSlug: ProductSlug | null;
+  relatedServiceSlug: ProductSlug | ProductSlug[] | null;
 }
 
 /**
@@ -180,6 +184,55 @@ export const INSIGHTS: Insight[] = [
         paras: [
           "A substantial remaining tenure, a meaningful rate difference rather than a marginal one, a credit profile that has improved since the original sanction, and an existing lender unwilling to match. When those line up, the saving over the remaining term can be significant.",
           "When they do not, we will tell you the arithmetic does not favour you.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "home-loan-vs-loan-against-property",
+    title: "Home Loan or Loan Against Property: how to tell them apart",
+    summary:
+      "Both are secured against real estate, and the paperwork looks similar. What actually decides which one fits is what you're trying to do.",
+    cluster: "Home Loan",
+    relatedServiceSlug: ["home-loan", "loan-against-property"],
+    readingTime: "7 min",
+    published: "2026-08-28",
+    reviewed: "2026-08-28",
+    author: "Loan Manager credit documentation team",
+    reviewer: "Founder",
+    body: [
+      {
+        heading: "Two different problems, not two versions of the same product",
+        paras: [
+          "A Home Loan funds buying, building or transferring a home — property you do not yet fully own is the security, and the money moves toward acquiring it. A Loan Against Property raises funds against real estate you already own, for a purpose that generally has nothing to do with that property at all.",
+          "The confusion is understandable: both are secured against real estate, both involve a valuation, and both put the property's title through the same kind of legal scrutiny. What differs is the direction the money is moving and what the lender is financing.",
+        ],
+      },
+      {
+        heading: "If you're buying, building or transferring a home",
+        paras: [
+          "A Home Loan is assessed on your income stability and documentation, your credit history and existing obligations, the property's title and approvals, and your age relative to the tenure you're seeking. Per RBI's LTV (loan-to-value) rules, a lender can finance at most 90% of the property's value for loans up to ₹30 lakh, 80% between ₹30–75 lakh, and 75% above ₹75 lakh — the rest is your down payment.",
+          "This is the right product if you have identified a property, or expect to within a few months, and your income is documented and consistent.",
+        ],
+      },
+      {
+        heading: "If you already own the property and need funds",
+        paras: [
+          "A Loan Against Property is assessed differently: the property's valuation and marketability, your business income across banking and ITR where self-employed, title clarity, and the stated end use of funds. Lenders typically sanction in the region of 50% to 75% of the assessed valuation — the exact figure varies by lender, property type and repayment capacity.",
+          "This is the right product if you own residential or commercial property with clear title and need a larger amount or longer tenure than an unsecured loan would allow — particularly useful where your income is genuine but does not fit a salary slip.",
+        ],
+      },
+      {
+        heading: "Can the same property support both?",
+        paras: [
+          "Not at the same time in the way that question is usually meant. A property already mortgaged to secure a Home Loan carries an existing charge, and that charge has to be released — the loan repaid, or the security formally discharged — before the same property can be offered as fresh security for a Loan Against Property. This is standard secured-lending practice, not a rule specific to any one lender.",
+          "It is also, in our experience, one of the more common points of confusion: an applicant assumes equity in a partly-repaid home loan is automatically available to borrow against, when in fact the existing lender's charge has to be addressed first.",
+        ],
+      },
+      {
+        heading: "Which one to talk to us about",
+        paras: [
+          "If you're acquiring a home, start with Home Loan facilitation. If you already hold the property and the requirement is unrelated to it, Loan Against Property is very likely the closer fit. If you are not sure which describes your situation, that uncertainty is itself a reasonable starting point for a conversation — we would rather point you at the right product before you apply than after.",
         ],
       },
     ],

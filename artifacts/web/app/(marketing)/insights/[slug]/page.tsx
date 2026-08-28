@@ -47,9 +47,13 @@ export default async function InsightPage({
   if (!article) notFound();
 
   const more = INSIGHTS.filter((i) => i.slug !== article.slug).slice(0, 2);
-  const relatedProduct = article.relatedServiceSlug
-    ? PRODUCTS.find((p) => p.slug === article.relatedServiceSlug)
-    : null;
+  const relatedProducts = article.relatedServiceSlug
+    ? PRODUCTS.filter((p) =>
+        Array.isArray(article.relatedServiceSlug)
+          ? article.relatedServiceSlug.includes(p.slug)
+          : p.slug === article.relatedServiceSlug
+      )
+    : [];
 
   /**
    * YMYL requires visible authorship and review. author/reviewer resolve to
@@ -134,12 +138,17 @@ export default async function InsightPage({
                 Continue from here
               </p>
               <p className="mt-3 text-caption text-slate-600">
-                {relatedProduct ? (
+                {relatedProducts.length > 0 ? (
                   <>
                     See the full{" "}
-                    <Link href={`/services/${relatedProduct.slug}`} className="link-draw text-blue-600">
-                      {relatedProduct.name} facilitation details
-                    </Link>
+                    {relatedProducts.map((p, i) => (
+                      <span key={p.slug}>
+                        {i > 0 && (i === relatedProducts.length - 1 ? " and " : ", ")}
+                        <Link href={`/services/${p.slug}`} className="link-draw text-blue-600">
+                          {p.name} facilitation details
+                        </Link>
+                      </span>
+                    ))}
                     , or{" "}
                     <Link href="/tools/eligibility" className="link-draw text-blue-600">
                       check your eligibility

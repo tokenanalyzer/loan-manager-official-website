@@ -11,7 +11,7 @@ import { PageClose, CLOSE } from "@/components/ui/PageClose";
 export const metadata: Metadata = {
   title: "Insights",
   description:
-    "Practical guidance on borrowing in India: why applications get rejected, how lenders read self-employed income, and the true cost of a balance transfer.",
+    "Practical, plainly written guidance on borrowing in India — why applications get rejected, how self-employed income is read, product comparisons, and the true costs lenders don't lead with.",
   alternates: { canonical: "/insights" },
 };
 

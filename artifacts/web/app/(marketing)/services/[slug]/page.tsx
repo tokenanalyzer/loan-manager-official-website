@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PRODUCT_DETAIL } from "@/content/products";
+import { INSIGHTS } from "@/content/insights";
 import { PRODUCTS, LIMITS, COMPANY, PERSONAL_LOAN_REWARD, type ProductSlug } from "@/content/company";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Section, Shell } from "@/components/ui/Section";
@@ -51,6 +52,11 @@ export default async function ProductPage({
 
   const product = PRODUCTS.find((p) => p.slug === d.slug)!;
   const others = PRODUCTS.filter((p) => p.slug !== d.slug).slice(0, 3);
+  const relatedInsights = INSIGHTS.filter((i) =>
+    Array.isArray(i.relatedServiceSlug)
+      ? i.relatedServiceSlug.includes(d.slug)
+      : i.relatedServiceSlug === d.slug
+  );
   const applyCategoryId = PRODUCT_SLUG_TO_APP_CATEGORY_ID[d.slug];
   const applyHref = applyCategoryId ? `/app/login?categoryId=${applyCategoryId}` : "/app/login";
 
@@ -115,6 +121,16 @@ export default async function ProductPage({
         <Shell>
           <Reveal>
             <StatedLimit className="measure" lead={LIMITS.approvalLead}>{LIMITS.approval}</StatedLimit>
+            <p className="measure mt-4 text-caption text-slate-500">
+              <Link href="/about/how-we-are-paid" className="link-draw text-blue-600">
+                How we are paid
+              </Link>{" "}
+              and{" "}
+              <Link href="/about/leadership" className="link-draw text-blue-600">
+                who is accountable for this file
+              </Link>{" "}
+              are both published openly.
+            </p>
           </Reveal>
         </Shell>
       </div>
@@ -337,6 +353,32 @@ export default async function ProductPage({
 
           <Reveal>
             <div>
+              {relatedInsights.length > 0 && (
+                <>
+                  <span className="font-mono text-mono-label uppercase text-white/40">
+                    Related reading
+                  </span>
+                  <ul className="mt-6 mb-10 divide-y divide-white/14 border-y border-white/14">
+                    {relatedInsights.map((a) => (
+                      <li key={a.slug}>
+                        <Link
+                          href={`/insights/${a.slug}`}
+                          className="group flex items-center justify-between gap-4 py-5 transition-colors hover:text-blue-300"
+                        >
+                          <span className="text-h3">{a.title}</span>
+                          <span
+                            aria-hidden
+                            className="transition-transform duration-200 group-hover:translate-x-1"
+                          >
+                            →
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
               <span className="font-mono text-mono-label uppercase text-white/40">
                 Other services
               </span>
@@ -358,6 +400,21 @@ export default async function ProductPage({
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-6">
+                <Link
+                  href="/tools/emi"
+                  className="group flex items-center justify-between gap-4 py-5 transition-colors hover:text-blue-300"
+                >
+                  <span className="text-h3">Estimate the EMI</span>
+                  <span
+                    aria-hidden
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </Link>
+              </div>
             </div>
           </Reveal>
         </div>
