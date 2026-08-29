@@ -171,7 +171,7 @@ Automated checks cover roughly a third of WCAG. These are the rest.
 
 ## J. SEO
 
-- [ ] **J1** `sitemap.xml` returns 31 URLs
+- [ ] **J1** `sitemap.xml` returns 48 URLs
 - [ ] **J2** `robots.txt` correct
 - [ ] **J3** Canonicals correct on static and dynamic routes
 - [ ] **J4** Structured data validates in the Rich Results Test

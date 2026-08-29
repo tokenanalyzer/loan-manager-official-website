@@ -65,11 +65,18 @@ export const metadata: Metadata = {
     apple: "/brand/favicon.png",
   },
   manifest: "/manifest.webmanifest",
-  // Populated only when GOOGLE_SITE_VERIFICATION is set — Next omits the
-  // <meta> tag entirely when the value is undefined, so this is inert until
-  // Search Console gives you a code to paste into .env.
+  // Populated only when GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION are
+  // set — Next omits each <meta> tag entirely when its value is undefined, so
+  // this is inert until Search Console / Bing Webmaster Tools gives you a
+  // code to paste into .env. Bing's HTML-meta method expects the tag name
+  // "msvalidate.01" verbatim (https://www.bing.com/webmasters), which Next's
+  // typed `google`/`yandex`/`me` shorthands don't cover — `other` renders it
+  // as-is: <meta name="msvalidate.01" content="...">.
   verification: {
     google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    ...(process.env.BING_SITE_VERIFICATION && {
+      other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION },
+    }),
   },
 };
 
