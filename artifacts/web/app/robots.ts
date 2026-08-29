@@ -3,10 +3,19 @@ import { COMPANY } from "@/content/company";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    // /app/** is the authenticated customer Web App — reinforces the
-    // per-page `robots: { index: false }` already set in app/app/layout.tsx;
-    // neither should ever be indexed.
-    rules: { userAgent: "*", allow: "/", disallow: "/app/" },
+    rules: [
+      // /app/** is the authenticated customer Web App — reinforces the
+      // per-page `robots: { index: false }` already set in app/app/layout.tsx;
+      // neither should ever be indexed.
+      { userAgent: "*", allow: "/", disallow: "/app/" },
+      // Answer-engine/search-adjacent AI crawlers — explicitly allowed.
+      { userAgent: "GPTBot", allow: "/" },
+      { userAgent: "ClaudeBot", allow: "/" },
+      { userAgent: "Google-Extended", allow: "/" },
+      // Bulk training-only scrapers — explicitly disallowed.
+      { userAgent: "Bytespider", disallow: "/" },
+      { userAgent: "CCBot", disallow: "/" },
+    ],
     sitemap: `${COMPANY.siteUrl}/sitemap.xml`,
   };
 }
