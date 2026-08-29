@@ -54,12 +54,12 @@ build. Vercel deploys only if all gates pass.
 
 Project → **Settings → Domains**.
 
-Add both, with `www` as primary and the apex redirecting to it (or the reverse —
-be consistent, the canonical URLs in `app/layout.tsx` assume `www`):
+Add both. Production is configured with the apex as primary — `www` redirects
+to it:
 
 ```
-www.loanmanagerapp.com     ← primary
-loanmanagerapp.com         → 308 redirect to www
+loanmanagerapp.com         ← primary (canonical)
+www.loanmanagerapp.com     → 307 redirect to apex
 ```
 
 **If you use a different production domain, update `SITE` in
