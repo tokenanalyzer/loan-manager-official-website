@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LOAN_CATEGORIES, LOAN_CATEGORY_BOUNDS, CATEGORY_GRADIENTS } from "@/lib/app/constants";
+import { isLoanAccountVisibleToCustomer } from "@/lib/app/loan-visibility";
 import { maxPrincipalFromEmi, inr, cn } from "@/lib/utils";
 import type { LoanApplication, CustomerProfile } from "@/lib/app/types";
 import {
@@ -236,7 +237,14 @@ export function LoanCategoryHero({
   const dragDistanceRef = useRef(0);
 
   const monthlyIncome = Number(customerProfile?.monthlyIncome ?? 0);
-  const existingMonthlyEmi = applications.reduce((sum, a) => sum + (a.loan?.monthlyInstallment ?? 0), 0);
+  // Phase 4G-3 — only a genuinely lender-approved loan's EMI counts
+  // toward the customer's existing obligations (and therefore toward the
+  // eligibility estimate). An internally-approved LoanEntity is not a
+  // real commitment yet, so its EMI must not reduce shown eligibility.
+  const existingMonthlyEmi = applications.reduce(
+    (sum, a) => sum + (isLoanAccountVisibleToCustomer(a) ? (a.loan?.monthlyInstallment ?? 0) : 0),
+    0,
+  );
 
   // One "step" is one card's width plus the gap to its neighbor —
   // measured from the actual laid-out DOM (`offsetLeft` deltas) rather

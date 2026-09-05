@@ -1,22 +1,35 @@
 import { cn } from "@/lib/utils";
-import type { LoanApplicationStatus, DocumentVerificationStatus } from "@/lib/app/types";
+import type { CustomerDisplayStatus, DocumentVerificationStatus } from "@/lib/app/types";
 
-const APPLICATION_STATUS_LABEL: Record<LoanApplicationStatus, string> = {
-  submitted: "Submitted",
-  under_review: "Under review",
-  query_raised: "Query raised",
-  approved: "Approved",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
-};
-
-const APPLICATION_STATUS_TONE: Record<LoanApplicationStatus, "neutral" | "attention" | "verified" | "error"> = {
-  submitted: "neutral",
-  under_review: "neutral",
-  query_raised: "attention",
-  approved: "verified",
-  rejected: "error",
-  withdrawn: "neutral",
+/**
+ * Lending-Authority Separation, Phase 4E — presentation-only tone by the
+ * backend's `customerDisplayStatus.key`. This does NOT decide what the
+ * status means (that's the backend's `composeCustomerStatusDisplay`,
+ * rendered verbatim via `label` below) — it only picks a color. Falls
+ * back to "neutral" for any key not listed here, so an unrecognized
+ * future key degrades safely instead of erroring.
+ */
+const DISPLAY_STATUS_TONE: Record<string, "neutral" | "attention" | "verified" | "error"> = {
+  // Layer 1 — actual lender outcome.
+  lender_approved: "verified",
+  lender_rejected: "error",
+  // Layer 2 — explicit CustomerStatus.
+  customer_pending: "neutral",
+  customer_documents_required: "attention",
+  customer_under_review: "neutral",
+  customer_documents_under_review: "attention",
+  customer_under_processing: "neutral",
+  customer_ready_for_lender: "neutral",
+  customer_submitted_to_lender: "neutral",
+  customer_with_lender: "neutral",
+  customer_action_required: "attention",
+  // Layer 3 — neutral internal-status fallback.
+  internal_submitted: "neutral",
+  internal_under_review: "neutral",
+  internal_query_raised: "attention",
+  internal_processing: "neutral",
+  internal_unable_to_process: "error",
+  internal_withdrawn: "neutral",
 };
 
 const DOCUMENT_STATUS_LABEL: Record<DocumentVerificationStatus, string> = {
@@ -53,8 +66,16 @@ function Badge({ label, tone }: { label: string; tone: "neutral" | "attention" |
   );
 }
 
-export function ApplicationStatusBadge({ status }: { status: LoanApplicationStatus }) {
-  return <Badge label={APPLICATION_STATUS_LABEL[status]} tone={APPLICATION_STATUS_TONE[status]} />;
+/**
+ * Renders the backend's server-computed `customerDisplayStatus` verbatim
+ * — never a raw internal `status` mapping. See
+ * `LoanApplicationEntity`/`composeCustomerStatusDisplay` in the main
+ * `loan-manager` backend for why: Loan Manager's own internal review is
+ * not the same fact as the external lender's decision, and this
+ * component must not re-derive that distinction itself.
+ */
+export function ApplicationStatusBadge({ status }: { status: CustomerDisplayStatus }) {
+  return <Badge label={status.label} tone={DISPLAY_STATUS_TONE[status.key] ?? "neutral"} />;
 }
 
 export function DocumentStatusBadge({ status }: { status: DocumentVerificationStatus }) {

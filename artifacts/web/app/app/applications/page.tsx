@@ -75,7 +75,7 @@ export default function ApplicationsListPage() {
                       })}
                     </p>
                   </div>
-                  <ApplicationStatusBadge status={app.status} />
+                  <ApplicationStatusBadge status={app.customerDisplayStatus} />
                 </Link>
               </li>
             ))}

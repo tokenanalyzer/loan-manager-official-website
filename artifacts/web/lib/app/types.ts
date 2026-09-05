@@ -169,6 +169,28 @@ export type LoanApplicationStatus =
   | "rejected"
   | "withdrawn";
 
+/**
+ * Lending-Authority Separation, Phase 4E — which layer of the backend's
+ * `composeCustomerStatusDisplay` produced a `CustomerDisplayStatus`.
+ * Presentation-only signal (e.g. tone selection); never re-derive meaning
+ * from it beyond that.
+ */
+export type CustomerDisplayStatusSource = "lender_outcome" | "customer_status" | "internal_fallback";
+
+/**
+ * Lending-Authority Separation, Phase 4C/4E — the backend's
+ * server-computed customer-facing display
+ * (`LoanApplicationResponseDto.customerDisplayStatus`, added Phase
+ * 4C-impl-2). The single source of truth to render everywhere a
+ * customer sees an application's status — never re-derive this from raw
+ * `status` client-side. Never carries a lender name.
+ */
+export interface CustomerDisplayStatus {
+  key: string;
+  label: string;
+  source: CustomerDisplayStatusSource;
+}
+
 export type LoanStatus = "pending" | "approved" | "rejected" | "active" | "closed" | "defaulted";
 
 export interface LoanSummary {
@@ -224,6 +246,13 @@ export interface LoanApplication {
   existingLoanOutstandingAmount: string | null;
   loanId?: string;
   loan?: LoanSummary;
+  /**
+   * Lending-Authority Separation, Phase 4C/4E — render this for
+   * customer-facing status wording (badges, banners); `status` above
+   * stays available for non-display logic (e.g. active-application
+   * filtering) but must never itself determine customer-facing wording.
+   */
+  customerDisplayStatus: CustomerDisplayStatus;
 }
 
 export type DocumentVerificationStatus = "pending" | "verified" | "rejected" | "reupload_requested";

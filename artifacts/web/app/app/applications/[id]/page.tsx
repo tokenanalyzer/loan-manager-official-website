@@ -8,6 +8,7 @@ import { PageLoading, PageError } from "@/components/app/PageStates";
 import { ApplicationStatusBadge } from "@/components/app/StatusBadge";
 import { StatedLimit } from "@/components/ui/StatedLimit";
 import { LOAN_CATEGORIES } from "@/lib/app/constants";
+import { isLoanAccountVisibleToCustomer } from "@/lib/app/loan-visibility";
 import { inr } from "@/lib/utils";
 
 function categoryName(categoryId: string | null): string {
@@ -40,7 +41,7 @@ export default function ApplicationDetailPage() {
     <div>
       <div className="flex items-start justify-between gap-4 mb-1">
         <h1 className="text-h1 text-ink">{categoryName(app.categoryId)}</h1>
-        <ApplicationStatusBadge status={app.status} />
+        <ApplicationStatusBadge status={app.customerDisplayStatus} />
       </div>
       <p className="text-caption font-mono text-slate-400 mb-7">{app.caseNumber}</p>
 
@@ -50,8 +51,19 @@ export default function ApplicationDetailPage() {
         </StatedLimit>
       )}
 
-      {app.status === "rejected" && app.rejectionReason && (
-        <StatedLimit title="Application not approved" tone="light" className="mb-6">
+      {/*
+        Lending-Authority Separation, Phase 4E — gated on `rejectionReason`
+        alone, not `app.status === "rejected"`: `rejectionReason` is set by
+        both an internal rejection AND a real lender decline
+        (`recordLenderDecision`, which never touches `status`), so gating
+        on internal `status` could hide a genuine lender-decline reason.
+        The title is the backend-composed label (`customerDisplayStatus`),
+        so it reads "Unable to process" for an internal-only outcome and
+        "Not approved by lender" once an actual lender decision exists —
+        never a hardcoded claim decided here.
+      */}
+      {app.rejectionReason && (
+        <StatedLimit title={app.customerDisplayStatus.label} tone="light" className="mb-6">
           {app.rejectionReason}
         </StatedLimit>
       )}
@@ -85,7 +97,15 @@ export default function ApplicationDetailPage() {
         </div>
       )}
 
-      {app.loan && (
+      {/*
+        Phase 4G-3 — the Loan Account is shown only once the actual lender
+        has approved (isLoanAccountVisibleToCustomer). A LoanEntity is
+        created at Loan Manager's internal approval, long before any lender
+        decision; `app.loan` existing is never on its own evidence of that.
+        The backend also withholds `app.loan` from the customer response in
+        that case (O2) — this is the second, defensive layer.
+      */}
+      {app.loan && isLoanAccountVisibleToCustomer(app) && (
         <div className="rounded-lg border border-line bg-surface p-5 mb-5">
           <h2 className="text-h3 text-ink mb-4">Loan account</h2>
           <div className="grid grid-cols-2 gap-4">
@@ -97,9 +117,15 @@ export default function ApplicationDetailPage() {
         </div>
       )}
 
-      {app.reviewedByName && (
-        <p className="text-caption text-slate-500">Reviewed by {app.reviewedByName}</p>
-      )}
+      {/*
+        Phase 3 — Lending-Authority Separation copy correction: removed the
+        "Reviewed by {employee name}" line. Loan Manager is a facilitation
+        platform, not the lender — showing a specific staff member's name
+        next to what reads as an approval/rejection outcome implied that
+        person made the lending decision. `app.reviewedByName` is still
+        fetched by the API and unused here on purpose; not removed from the
+        API contract, just no longer rendered.
+      */}
     </div>
   );
 }

@@ -68,6 +68,10 @@ export default function DashboardPage() {
 
   if (!ready) return <PageLoading />;
 
+  // Lending-Authority Separation, Phase 4E — deliberately left on raw
+  // `status`: this decides list membership (which applications count as
+  // "active" for this dashboard), not customer-facing wording, so it's
+  // outside this phase's scope (see the phase report).
   const active = (applications ?? []).filter((a) => a.status !== "rejected" && a.status !== "withdrawn");
   const firstName = profile?.fullName?.split(" ")[0];
 
@@ -148,7 +152,7 @@ export default function DashboardPage() {
                   <p className="text-caption font-mono text-slate-400 mb-0.5">{app.caseNumber}</p>
                   <p className="text-body font-medium text-ink truncate">{inr(Number(app.requestedAmount))}</p>
                 </div>
-                <ApplicationStatusBadge status={app.status} />
+                <ApplicationStatusBadge status={app.customerDisplayStatus} />
               </Link>
             </li>
           ))}

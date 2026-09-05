@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LOAN_CATEGORIES } from "@/lib/app/constants";
+import { isLoanAccountVisibleToCustomer } from "@/lib/app/loan-visibility";
 import { inr } from "@/lib/utils";
 import type { LoanApplication, CustomerProfile, UserProfile, KycStatus } from "@/lib/app/types";
 import {
@@ -105,7 +106,13 @@ export function MobileStatRow({
   active: LoanApplication[];
   customerProfile: CustomerProfile | null;
 }) {
-  const totalMonthlyEmi = applications.reduce((sum, a) => sum + (a.loan?.monthlyInstallment ?? 0), 0);
+  // Phase 4G-3 — the "Monthly EMI" stat counts only genuinely
+  // lender-approved loans; an internally-approved LoanEntity is not a
+  // real EMI commitment and its figure must not be shown to the customer.
+  const totalMonthlyEmi = applications.reduce(
+    (sum, a) => sum + (isLoanAccountVisibleToCustomer(a) ? (a.loan?.monthlyInstallment ?? 0) : 0),
+    0,
+  );
   const kycStatus = customerProfile?.kycStatus;
 
   return (
