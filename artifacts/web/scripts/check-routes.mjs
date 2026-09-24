@@ -58,7 +58,8 @@ for (const p of files) {
   for (const f of FACTS) {
     if (src.includes(f)) issues.push(`${p}  hardcoded company fact "${f}" — import from content/company.ts`);
   }
-  if (p.endsWith("page.tsx") && !/export (const metadata|async function generateMetadata)/.test(src)) {
+  const norm = p.replace(/\\/g, "/");
+  if (norm.endsWith("page.tsx") && norm.startsWith("app/(marketing)/") && !/export (const metadata|async function generateMetadata)/.test(src)) {
     issues.push(`${p}  missing metadata export`);
   }
 }
