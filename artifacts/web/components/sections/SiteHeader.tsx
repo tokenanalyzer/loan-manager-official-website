@@ -288,6 +288,31 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
+          <div className="mt-6 pt-6 border-t border-white/10">
+            <span className="font-mono text-mono-label uppercase text-white/40 block mb-3">
+              Calculators &amp; Tools
+            </span>
+            <ul className="space-y-3">
+              <li>
+                <Link
+                  href="/tools/eligibility"
+                  onClick={() => setOpen(false)}
+                  className="block text-body font-medium text-white/80 hover:text-white"
+                >
+                  Eligibility Checker
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tools/emi"
+                  onClick={() => setOpen(false)}
+                  className="block text-body font-medium text-white/80 hover:text-white"
+                >
+                  EMI Estimator
+                </Link>
+              </li>
+            </ul>
+          </div>
           <div className="mt-8 flex flex-col gap-3">
             <Button href="/contact" arrow onClick={() => setOpen(false)}>Talk to an advisor</Button>
             <div>

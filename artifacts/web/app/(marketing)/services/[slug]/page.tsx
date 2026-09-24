@@ -115,7 +115,7 @@ export default async function ProductPage({
           <Button href={applyHref} size="lg" arrow>
             Apply Now
           </Button>
-          <Button href="/tools/eligibility" size="lg" variant="onDark">
+          <Button href={`/tools/eligibility?product=${d.slug}`} size="lg" variant="onDark">
             Check your eligibility
           </Button>
           <Button href="/contact" size="lg" variant="onDark">
@@ -441,7 +441,7 @@ export default async function ProductPage({
       />
       <span hidden aria-hidden data-product-token={product.token} />
       <PageClose {...CLOSE.customer} />
-      <StickyCta href="/tools/eligibility" label="Check your eligibility" />
+      <StickyCta href={`/tools/eligibility?product=${d.slug}`} label="Check your eligibility" />
     </>
   );
 }

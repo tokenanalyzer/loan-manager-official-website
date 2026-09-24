@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "GPTBot", allow: "/" },
       { userAgent: "ClaudeBot", allow: "/" },
       { userAgent: "Google-Extended", allow: "/" },
+      { userAgent: "PerplexityBot", allow: "/" },
       // Bulk training-only scrapers — explicitly disallowed.
       { userAgent: "Bytespider", disallow: "/" },
       { userAgent: "CCBot", disallow: "/" },

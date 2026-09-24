@@ -52,7 +52,7 @@ export default function HindiHomeLoanPage() {
         crumbs={[{ label: "Loan Manager हिंदी", href: "/hi" }, { label: HI.homeLoan.title }]}
       >
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button href="/tools/eligibility" size="lg" arrow>
+          <Button href="/tools/eligibility?product=home-loan" size="lg" arrow>
             {HI.nav.eligibility}
           </Button>
           <Button href="/contact" size="lg" variant="onDark">

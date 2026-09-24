@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useId } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { PRODUCTS, COMPANY, LIMITS } from "@/content/company";
 import { cn, inr, maxPrincipalFromEmi, PRODUCT_SLUG_TO_APP_CATEGORY_ID } from "@/lib/utils";
@@ -171,6 +172,70 @@ function SliderField({
   );
 }
 
+const AMOUNT_PRESETS = [
+  { label: "₹10L", value: 1_000_000 },
+  { label: "₹25L", value: 2_500_000 },
+  { label: "₹50L", value: 5_000_000 },
+  { label: "₹1Cr", value: 10_000_000 },
+];
+
+const INCOME_PRESETS = [
+  { label: "₹35,000", value: 35_000 },
+  { label: "₹50,000", value: 50_000 },
+  { label: "₹75,000", value: 75_000 },
+  { label: "₹1,00,000", value: 100_000 },
+];
+
+const EMI_PRESETS = [
+  { label: "₹0 (None)", value: 0 },
+  { label: "₹10,000", value: 10_000 },
+  { label: "₹25,000", value: 25_000 },
+];
+
+const CITY_PRESETS = [
+  { label: "Thane", value: "Thane" },
+  { label: "Mumbai", value: "Mumbai" },
+  { label: "Navi Mumbai", value: "Navi Mumbai" },
+];
+
+function PresetChips<T extends number | string>({
+  options,
+  value,
+  onSelect,
+  isCity = false,
+}: {
+  options: { label: string; value: T }[];
+  value: T;
+  onSelect: (v: T) => void;
+  isCity?: boolean;
+}) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Quick presets">
+      {options.map((opt) => {
+        const isSelected = isCity
+          ? String(value).trim().toLowerCase() === String(opt.value).trim().toLowerCase()
+          : value === opt.value;
+        return (
+          <button
+            key={opt.label}
+            type="button"
+            onClick={() => onSelect(opt.value)}
+            aria-pressed={isSelected}
+            className={cn(
+              "rounded-full px-3.5 py-1.5 text-caption font-medium transition-colors duration-150",
+              isSelected
+                ? "border border-blue-500 bg-blue-500/10 text-blue-600 font-semibold"
+                : "border border-line bg-surface text-slate-600 hover:border-ink/30 hover:text-ink"
+            )}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const DEFAULT_ANSWERS: Answers = {
   productSlug: "",
   amount: 1_000_000,
@@ -182,8 +247,20 @@ const DEFAULT_ANSWERS: Answers = {
 };
 
 export function EligibilityChecker() {
+  const searchParams = useSearchParams();
   const [step, setStep] = useState(0);
-  const [a, setA] = useState<Answers>(DEFAULT_ANSWERS);
+  const [a, setA] = useState<Answers>(() => {
+    const p = searchParams.get("product");
+    const c = searchParams.get("city");
+    const validProduct = p && PRODUCTS.some((prod) => prod.slug === p) ? p : "";
+    const validCity = c && typeof c === "string" ? c.trim().slice(0, 50) : "";
+    return {
+      ...DEFAULT_ANSWERS,
+      productSlug: validProduct,
+      city: validCity,
+    };
+  });
+
 
   const result = useMemo(() => {
     const assumption = PRODUCT_ASSUMPTIONS[a.productSlug] ?? { rate: 10.5, years: 15 };
@@ -214,10 +291,12 @@ export function EligibilityChecker() {
       `Existing EMIs: ${inr(a.existingEmis)}/month`,
       a.city ? `City: ${a.city}` : "",
       `Credit score band: ${CREDIT_OPTIONS.find((c) => c.value === a.creditBand)?.label ?? "Not known"}`,
-      `Indicative estimate shown: ${inr(result.indicativeAmount)} (not an offer)`,
+      result.shortfall
+        ? "Indicative status: Existing obligations are high relative to income; seeking structuring guidance."
+        : `Indicative estimate shown: ${inr(result.indicativeAmount)} (not an offer)`,
     ].filter(Boolean);
     return lines.join("\n");
-  }, [a, product, result.indicativeAmount]);
+  }, [a, product, result.indicativeAmount, result.shortfall]);
 
   const canAdvance = [
     !!a.productSlug,
@@ -273,6 +352,11 @@ export function EligibilityChecker() {
                 format={(n) => inr(n)}
                 onChange={(v) => setA((s) => ({ ...s, amount: v }))}
               />
+              <PresetChips
+                options={AMOUNT_PRESETS}
+                value={a.amount}
+                onSelect={(v) => setA((s) => ({ ...s, amount: v }))}
+              />
             </div>
           </StepShell>
         )}
@@ -298,6 +382,11 @@ export function EligibilityChecker() {
                 format={(n) => inr(n)}
                 onChange={(v) => setA((s) => ({ ...s, income: v }))}
               />
+                <PresetChips
+                  options={INCOME_PRESETS}
+                  value={a.income}
+                  onSelect={(v) => setA((s) => ({ ...s, income: v }))}
+                />
             </div>
           </StepShell>
         )}
@@ -318,6 +407,11 @@ export function EligibilityChecker() {
                 format={(n) => inr(n)}
                 onChange={(v) => setA((s) => ({ ...s, existingEmis: v }))}
               />
+              <PresetChips
+                options={EMI_PRESETS}
+                value={a.existingEmis}
+                onSelect={(v) => setA((s) => ({ ...s, existingEmis: v }))}
+              />
             </div>
           </StepShell>
         )}
@@ -334,10 +428,24 @@ export function EligibilityChecker() {
                 type="text"
                 value={a.city}
                 onChange={(e) => setA((s) => ({ ...s, city: e.target.value }))}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    if (canAdvance[4]) {
+                      setStep((s) => s + 1);
+                    }
+                  }
+                }}
                 placeholder="e.g. Thane"
                 autoComplete="address-level2"
                 className="mt-2 w-full rounded-md border border-line bg-canvas px-4 py-3.5 text-body text-ink
                   outline-none transition-colors focus:border-blue-500"
+              />
+              <PresetChips
+                options={CITY_PRESETS}
+                value={a.city}
+                isCity
+                onSelect={(v) => setA((s) => ({ ...s, city: v }))}
               />
             </div>
           </StepShell>

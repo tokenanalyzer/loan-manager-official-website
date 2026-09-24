@@ -30,6 +30,7 @@ const COLUMNS = [
     links: [
       { title: "How it works", href: "/process" },
       { title: "Documents required", href: "/process/documents" },
+      { title: "Eligibility checker", href: "/tools/eligibility" },
       { title: "EMI estimator", href: "/tools/emi" },
       { title: "Technology & security", href: "/technology" },
       { title: "Insights", href: "/insights" },

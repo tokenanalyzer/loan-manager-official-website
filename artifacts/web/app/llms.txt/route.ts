@@ -2,11 +2,8 @@ import { NextResponse } from "next/server";
 import { COMPANY, IDENTITY, PRODUCTS } from "@/content/company";
 
 /**
- * llms.txt — an emerging, unofficial convention (llmstxt.org) for giving AI
- * crawlers and answer engines a clean, citable summary instead of having to
- * parse marketing copy. Mirrors facts already published on the site and at
- * /about/summary; introduces nothing new. Kept in plain markdown per the
- * convention rather than JSON.
+ * llms.txt — machine-readable summary for AI crawlers and answer engines.
+ * Mirrors verified facts published on the site. Kept in plain markdown.
  */
 export function GET() {
   const lines = [
@@ -14,22 +11,28 @@ export function GET() {
     "",
     `> ${IDENTITY.what}`,
     "",
-    "## What this is",
+    "## Entity & Operating Model",
+    `- Operated by ${COMPANY.legalName}.`,
     "- Not a bank. Not an NBFC. We do not lend.",
     "- Approval, interest rate, tenure and disbursement are decided solely by the partner Bank or NBFC.",
     "- There is no mandatory facilitation fee charged to customers.",
     "",
-    "## Products",
+    "## Services Facilitated",
     ...PRODUCTS.map((p) => `- [${p.name}](${COMPANY.siteUrl}/services/${p.slug}): ${p.summary}`),
     "",
-    "## Cities served",
+    "## Cities Served",
     "Thane, Mumbai, Navi Mumbai",
     "",
-    "## Tools",
-    `- [Eligibility check](${COMPANY.siteUrl}/tools/eligibility) — runs entirely in the browser, nothing transmitted until the user chooses to continue on WhatsApp.`,
-    `- [EMI estimator](${COMPANY.siteUrl}/tools/emi) — runs entirely in the browser.`,
+    "## Core Document Requirements",
+    "- Salaried applicants: 3 months salary slips, 6 months salary-account banking, latest Form 16 / ITR, PAN and Aadhaar.",
+    "- Self-employed applicants: 2 to 3 years filed ITR with computation, 12 months primary banking, business proof / GST certificates.",
     "",
-    "## Contact",
+    "## Interactive Browser Tools",
+    `- [Eligibility check](${COMPANY.siteUrl}/tools/eligibility) — client-side indicative borrowing capacity calculation based on standard FOIR and reducing-balance arithmetic. No personal identification data transmitted.`,
+    `- [EMI estimator](${COMPANY.siteUrl}/tools/emi) — client-side reducing-balance loan instalment calculation across principal, rate, and tenure.`,
+    "",
+    "## Contact & Registered Office",
+    `- Entity: ${COMPANY.legalName}`,
     `- Email: ${COMPANY.contact.email}`,
     `- Phone: ${COMPANY.contact.phone}`,
     `- Registered office: ${COMPANY.address.line1}, ${COMPANY.address.line2}, ${COMPANY.address.line3}, ${COMPANY.address.city} ${COMPANY.address.pin}, ${COMPANY.address.state}, ${COMPANY.address.country}`,

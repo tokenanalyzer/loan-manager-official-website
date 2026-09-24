@@ -105,7 +105,7 @@ export default async function LocationPage({
         ]}
       >
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button href="/tools/eligibility" size="lg" arrow>
+          <Button href={`/tools/eligibility?product=${l.productSlug}&city=${encodeURIComponent(l.city)}`} size="lg" arrow>
             Check your eligibility
           </Button>
           <Button href={`/services/${l.productSlug}`} size="lg" variant="onDark">

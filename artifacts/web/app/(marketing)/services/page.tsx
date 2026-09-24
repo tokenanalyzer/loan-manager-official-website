@@ -7,6 +7,7 @@ import { Section } from "@/components/ui/Section";
 import { Card } from "@/components/ui/Card";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { StatedLimit } from "@/components/ui/StatedLimit";
+import { AllAreasWeServe } from "@/components/ui/AllAreasWeServe";
 import { PageClose, CLOSE } from "@/components/ui/PageClose";
 
 export const metadata: Metadata = {
@@ -75,6 +76,21 @@ export default function ServicesPage() {
           <StatedLimit className="mt-14 measure" lead={LIMITS.approvalLead}>{LIMITS.approval}</StatedLimit>
         </Reveal>
       </Section>
+
+      <Section
+        ground="surface"
+        index="02"
+        label="Local facilitation"
+        title="Areas we serve across Mumbai MMR."
+        lede="We prepare and submit loan files for properties and businesses situated across Thane, Mumbai, and Navi Mumbai."
+      >
+        <div className="mt-12">
+          <Reveal>
+            <AllAreasWeServe />
+          </Reveal>
+        </div>
+      </Section>
+
       <PageClose {...CLOSE.customer} />
 
     </>
