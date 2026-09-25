@@ -246,6 +246,21 @@ const DEFAULT_ANSWERS: Answers = {
   creditBand: "unknown",
 };
 
+function getStepHelperCue(step: number, answers: Answers): string | null {
+  switch (step) {
+    case 0:
+      return !answers.productSlug ? "Select a loan type to continue" : null;
+    case 1:
+      return answers.amount <= 0 ? "Select a loan amount to continue" : null;
+    case 2:
+      return answers.income <= 0 ? "Select your monthly income to continue" : null;
+    case 4:
+      return answers.city.trim().length === 0 ? "Enter your city to continue" : null;
+    default:
+      return null;
+  }
+}
+
 export function EligibilityChecker() {
   const searchParams = useSearchParams();
   const [step, setStep] = useState(0);
@@ -275,7 +290,7 @@ export function EligibilityChecker() {
     const shortfall = a.existingEmis >= a.income * 0.5;
     const monthsToImprove = shortfall ? "typically 3 to 6 months of steady repayment" : null;
     const likely = indicativeAmount >= a.amount * 0.6 && !shortfall;
-    return { indicativeAmount, shortfall, monthsToImprove, likely, assumption };
+    return { indicativeAmount, shortfall, monthsToImprove, likely, assumption, availableCapacity };
   }, [a]);
 
   const product = PRODUCTS.find((p) => p.slug === a.productSlug);
@@ -306,6 +321,8 @@ export function EligibilityChecker() {
     a.city.trim().length > 0,
     true,
   ];
+
+  const helperCue = !canAdvance[step] ? getStepHelperCue(step, a) : null;
 
   const isResult = step >= STEPS;
 
@@ -493,6 +510,54 @@ export function EligibilityChecker() {
               </>
             )}
 
+            {/* Indicative calculation transparency breakdown */}
+            <div className="mt-7 rounded-lg border border-line bg-canvas/60 p-5">
+              <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
+                <span className="font-mono text-mono-label uppercase text-slate-400">
+                  Indicative calculation factors
+                </span>
+                <span className="font-mono text-mono-label text-slate-400">
+                  Benchmark model
+                </span>
+              </div>
+              <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <dt className="text-caption text-slate-500">Monthly EMI capacity</dt>
+                  <dd className="tnum mt-1 text-body font-semibold text-ink">
+                    {result.shortfall ? "₹0" : inr(result.availableCapacity)}
+                    <span className="text-caption font-normal text-slate-400"> /mo</span>
+                  </dd>
+                  <p className="mt-0.5 text-[0.75rem] leading-normal text-slate-500">
+                    {result.shortfall
+                      ? "Obligations exceed ~50% FOIR ceiling"
+                      : "Approx. 50% FOIR net capacity"}
+                  </p>
+                </div>
+                <div>
+                  <dt className="text-caption text-slate-500">Benchmark rate</dt>
+                  <dd className="tnum mt-1 text-body font-semibold text-ink">
+                    {result.assumption.rate}% p.a.
+                  </dd>
+                  <p className="mt-0.5 text-[0.75rem] leading-normal text-slate-500">
+                    Illustrative category rate
+                  </p>
+                </div>
+                <div>
+                  <dt className="text-caption text-slate-500">Indicative tenure</dt>
+                  <dd className="tnum mt-1 text-body font-semibold text-ink">
+                    {result.assumption.years} years
+                    <span className="text-caption font-normal text-slate-400"> ({result.assumption.years * 12} mo)</span>
+                  </dd>
+                  <p className="mt-0.5 text-[0.75rem] leading-normal text-slate-500">
+                    Standard baseline term
+                  </p>
+                </div>
+              </dl>
+              <p className="mt-4 border-t border-line/70 pt-3 text-[0.75rem] text-slate-500">
+                Indicative figures only. Derived via standard reducing-balance amortisation from your input surplus and illustrative market benchmarks. The lending institution independently evaluates and determines sanctioned amount, interest rate, and term.
+              </p>
+            </div>
+
             <div className="mt-8">
               <StatedLimit lead={LIMITS.estimateLead}>{LIMITS.estimate}</StatedLimit>
             </div>
@@ -532,21 +597,43 @@ export function EligibilityChecker() {
       </AnimatePresence>
 
       {!isResult && (
-        <div className="mt-10 flex items-center justify-between gap-3 border-t border-line pt-7">
-          <Button
-            variant="secondary"
-            onClick={() => setStep((s) => Math.max(0, s - 1))}
-            className={step === 0 ? "invisible" : ""}
-          >
-            Back
-          </Button>
-          <Button
-            disabled={!canAdvance[step]}
-            onClick={() => setStep((s) => s + 1)}
-            arrow
-          >
-            {step === STEPS - 1 ? "See my result" : "Next"}
-          </Button>
+        <div className="mt-10 border-t border-line pt-7">
+          <div className="flex items-center justify-between gap-3">
+            <Button
+              variant="secondary"
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+              className={step === 0 ? "invisible" : ""}
+            >
+              Back
+            </Button>
+            <div className="flex items-center gap-3">
+              {helperCue && (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="hidden text-caption font-medium text-slate-400 sm:inline"
+                >
+                  {helperCue}
+                </span>
+              )}
+              <Button
+                disabled={!canAdvance[step]}
+                onClick={() => setStep((s) => s + 1)}
+                arrow
+              >
+                {step === STEPS - 1 ? "See my result" : "Next"}
+              </Button>
+            </div>
+          </div>
+          {helperCue && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="mt-2.5 text-right text-caption font-medium text-slate-400 sm:hidden"
+            >
+              {helperCue}
+            </p>
+          )}
         </div>
       )}
     </div>
