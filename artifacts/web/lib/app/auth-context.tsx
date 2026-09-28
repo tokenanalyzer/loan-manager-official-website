@@ -135,6 +135,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [firebaseUser]);
   const api = useMemo(() => createApiClient(getIdToken), [getIdToken]);
 
+  const [sessionSyncTrigger, setSessionSyncTrigger] = useState(0);
+
   // Once Firebase confirms a user, sync with the backend exactly once per
   // sign-in (mirrors the Flutter app's own post-login call) — this is what
   // actually proves the token to the backend and returns the CUSTOMER
@@ -168,7 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firebaseUser]);
+  }, [firebaseUser, sessionSyncTrigger]);
 
   /**
    * Popup first — it's the better UX (no full-page navigation) and works
@@ -196,6 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    * would just reopen the flow they just dismissed.
    */
   const signInWithGoogle = useCallback(async () => {
+    setSessionSyncTrigger((n) => n + 1);
     const auth = getFirebaseAuth();
     const provider = new GoogleAuthProvider();
     try {

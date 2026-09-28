@@ -28,17 +28,25 @@ const configuredApiOrigin = (() => {
  * which env vars happen to be set, so the allowance has to exist in advance.
  * Adding the ID later must never require touching this file again.
  *
- * This is the strict marketing baseline — the Firebase/reCAPTCHA/backend-
- * API origins the customer Web App (`/app/**`) needs live only in `appCsp`
- * below, never here.
+ * In Next.js, client-side (SPA) navigation from marketing pages into
+ * `/app/login` retains the Document-level CSP set during initial page load.
+ * To ensure authentication succeeds on the first attempt without requiring
+ * a manual browser refresh, marketingCsp explicitly allows the legitimate
+ * backend API and Firebase Auth origins required by the customer portal.
  */
 const marketingCsp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://apis.google.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com",
+  "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://*.googleusercontent.com",
   "font-src 'self'",
-  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms",
+  [
+    "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://api.loanmanagerapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
+    configuredApiOrigin,
+  ]
+    .filter(Boolean)
+    .join(" "),
+  "frame-src 'self' blob: https://loan-manager-india.firebaseapp.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -61,7 +69,7 @@ const appCsp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://apis.google.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com",
+  "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://*.googleusercontent.com",
   "font-src 'self'",
   [
     "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms https://api.loanmanagerapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
